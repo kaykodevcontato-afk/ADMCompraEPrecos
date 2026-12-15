@@ -1,0 +1,12 @@
+COMPRAÊ — CENTRAL DE PREÇOS
+Versão: 1.3.0
+Data: 15/12/2026
+
+Última atualização:
+- Destaque visual para o menor preço.
+- Destaque visual para o maior preço.
+- Ajustes no cabeçalho para telas de celular.
+- Cadastro rápido por código de barras e captura/consulta de foto.
+- Cadastro de estabelecimentos e produtos, comparação de preços e backup local.
+
+Esta é a versão mais atual identificada nesta sequência de arquivos.

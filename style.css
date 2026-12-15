@@ -89,3 +89,26 @@
   .brand small { font-size:7px; letter-spacing:1px; }
   .header-actions .btn { font-size:9px; padding:8px; }
 }
+
+
+/* Destaques de comparação: menor e maior preço por produto */
+.offer.costliest {
+  border-color: #f0b5b5;
+  background: #fff7f7;
+}
+.highest-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #ffe4e4;
+  color: #a32121;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .35px;
+  white-space: nowrap;
+}
+@media (max-width: 540px) {
+  .highest-tag, .best-tag { white-space: normal; text-align: center; }
+}
