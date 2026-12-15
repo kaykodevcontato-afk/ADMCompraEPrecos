@@ -40,6 +40,7 @@ window.editPrice=id=>{const p=db.prices.find(x=>x.id===id);if(!p)return;$('price
 window.deletePrice=id=>{if(!confirm('Excluir este preço cadastrado?'))return;db.prices=db.prices.filter(p=>p.id!==id);save();toast('Preço excluído.');};
 function renderTable(){const rows=[...db.prices].sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));$('priceTable').innerHTML=rows.length?rows.map(p=>{const s=storeById(p.storeId);return `<tr><td><strong>${esc(p.name)}</strong><br><small>${esc(p.category)}${p.brand?' · '+esc(p.brand):''}</small></td><td>${esc(s?.name||'Estabelecimento removido')}</td><td>${p.amount} ${esc(p.unit)}</td><td class="price-cell">${money(p.price)}</td><td>${new Date(p.updatedAt).toLocaleDateString('pt-BR')}</td><td><div class="actions"><button class="text-btn" onclick="editPrice('${p.id}')">Editar</button><button class="text-btn delete" onclick="deletePrice('${p.id}')">Excluir</button></div></td></tr>`}).join(''):'<tr><td colspan="6" class="table-empty">Nenhum preço cadastrado ainda.</td></tr>';}
 let comparisonCategoriesExpanded=false;
+const expandedComparisonCategories=new Set();
 function renderComparison(){
  const q=norm($('searchInput').value),cat=$('categoryFilter').value;
  let items=db.prices.filter(p=>(!q||norm(p.name+' '+p.brand+' '+p.category).includes(q))&&(!cat||p.category===cat));
@@ -58,7 +59,7 @@ function renderComparison(){
  });
  const sortedCategories=[...categories.entries()].sort((a,b)=>a[0].localeCompare(b[0],'pt-BR'));
  const categoryHtml=sortedCategories.map(([category,groups])=>{
-  const isOpen=comparisonCategoriesExpanded;
+  const isOpen=comparisonCategoriesExpanded||expandedComparisonCategories.has(category);
   const productsHtml=groups.map(([key,group])=>{
    const p=group[0],label=`${p.amount} ${p.unit}${p.brand?' · '+p.brand:''}`;
    const hasRange=group.length>1&&group[0].price!==group[group.length-1].price;
@@ -81,6 +82,7 @@ $('comparisonResults').addEventListener('click',event=>{
   const panel=[...$('comparisonResults').querySelectorAll('.comparison-category')].find(el=>el.querySelector('[data-category-toggle]')?.dataset.categoryToggle===category)?.querySelector('.category-products');
   if(panel){
    const open=panel.hidden;
+   if(open)expandedComparisonCategories.add(category);else expandedComparisonCategories.delete(category);
    panel.hidden=!open;
    toggle.setAttribute('aria-expanded',String(open));
    toggle.querySelector('.category-toggle-icon').textContent=open?'−':'+';
@@ -90,6 +92,11 @@ $('comparisonResults').addEventListener('click',event=>{
  }
  if(event.target.closest('#toggleAllComparisonCategories')){
   comparisonCategoriesExpanded=!comparisonCategoriesExpanded;
+  if(comparisonCategoriesExpanded){
+   document.querySelectorAll('#comparisonResults [data-category-toggle]').forEach(button=>expandedComparisonCategories.add(button.dataset.categoryToggle));
+  }else{
+   expandedComparisonCategories.clear();
+  }
   renderComparison();
  }
 });
@@ -118,7 +125,11 @@ function addToShoppingList(key){
  const item={key,name:p.name,brand:p.brand||'',amount:p.amount,unit:p.unit,price:Number(p.price),storeName:store?.name||'Estabelecimento',city:store?.city||store?.location||'',address:store?.address||'',highestPrice:Number(highest.price),highestStoreName:highestStore?.name||'Estabelecimento'};
  const index=shoppingList.findIndex(x=>x.key===key);
  if(index>=0)shoppingList[index]=item;else shoppingList.push(item);
- saveShoppingList();renderShoppingList();renderComparison();
+ saveShoppingList();renderShoppingList();
+ // Atualiza somente o botão clicado: não recria a consulta, não recolhe categorias
+ // e mantém a posição atual da página.
+ const addButton=[...document.querySelectorAll('#comparisonResults [data-list-key]')].find(button=>button.dataset.listKey===key);
+ if(addButton){addButton.textContent='Na lista ✓';addButton.classList.remove('primary');addButton.classList.add('ghost');}
  toast(index>=0?'Oferta atualizada na sua lista.':'Produto adicionado à lista!');
 }
 $('comparisonResults').addEventListener('click',event=>{
@@ -128,11 +139,19 @@ $('comparisonResults').addEventListener('click',event=>{
 $('shoppingListItems').addEventListener('click',event=>{
  const button=event.target.closest('[data-remove-list]');
  if(!button)return;
- shoppingList.splice(Number(button.dataset.removeList),1);saveShoppingList();renderShoppingList();renderComparison();
+ const removed=shoppingList[Number(button.dataset.removeList)];
+ shoppingList.splice(Number(button.dataset.removeList),1);saveShoppingList();renderShoppingList();
+ const addButton=[...document.querySelectorAll('#comparisonResults [data-list-key]')].find(el=>el.dataset.listKey===removed?.key);
+ if(addButton){addButton.textContent='＋ Adicionar à lista';addButton.classList.remove('ghost');addButton.classList.add('primary');}
 });
 $('clearShoppingList').addEventListener('click',()=>{
  if(!shoppingList.length)return;
- if(confirm('Deseja limpar todos os produtos da sua lista?')){shoppingList=[];saveShoppingList();renderShoppingList();renderComparison();}
+ if(confirm('Deseja limpar todos os produtos da sua lista?')){
+  shoppingList=[];saveShoppingList();renderShoppingList();
+  document.querySelectorAll('#comparisonResults [data-list-key]').forEach(button=>{
+   button.textContent='＋ Adicionar à lista';button.classList.remove('ghost');button.classList.add('primary');
+  });
+ }
 });
 $('printShoppingList').addEventListener('click',()=>{
  if(!shoppingList.length){toast('Adicione produtos à lista antes de imprimir.');return;}

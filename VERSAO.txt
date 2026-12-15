@@ -1,10 +1,11 @@
 COMPRAÊ — CENTRAL DE PREÇOS
-Versão: 1.6.0
+Versão: 1.6.1
 Data: 15/12/2026
 
-Última atualização:
-- Consulta de preços organizada por categoria.
-- Categorias aparecem retraídas por padrão.
-- Cada categoria tem opção Mostrar/Ocultar.
-- Botão geral para Mostrar todas ou Ocultar todas as categorias.
-- Mantidos os recursos da versão 1.5.1, incluindo lista de compras e cálculo da economia estimada.
+Correção:
+- Corrigido o comportamento ao adicionar produtos à lista de compras.
+- A consulta de preços não é mais reconstruída ao adicionar/remover itens, evitando que categorias abertas sejam recolhidas.
+- A página permanece na posição da consulta, sem pular para a seção da lista.
+- O botão do produto é atualizado diretamente para indicar “Na lista”.
+- O estado de categorias abertas é preservado quando a consulta precisa ser atualizada.
+- Mantidos os recursos da versão 1.6.0.
