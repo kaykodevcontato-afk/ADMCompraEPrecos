@@ -1,22 +1,15 @@
 COMPRAÊ — CENTRAL DE PREÇOS
-Versão: 1.4.0
+Versão: 1.5.0
 Data: 15/12/2026
 
 Última atualização:
-- Novo recurso para copiar e colar informações de produtos e estabelecimentos no cadastro rápido.
-- Reconhecimento de campos como produto, marca, código de barras, preço, quantidade, unidade, categoria, loja, endereço, cidade e UF.
-- Preenchimento dos formulários existentes para revisão antes de salvar.
-- Mantidos leitor de código de barras, foto, comparação de preços, destaques de menor/maior preço e backup JSON.
+- Adicionada “Minha lista de compras” à consulta de preços.
+- Botão para adicionar produtos pesquisados à lista.
+- A lista registra a oferta mais barata encontrada, com estabelecimento, endereço/cidade e preço.
+- Lista salva no navegador (localStorage), mantendo os itens após recarregar a página.
+- Opção para remover itens, limpar a lista e imprimir.
+- Impressão otimizada para mostrar somente a lista de compras e os locais sugeridos.
+- Mantidos os recursos anteriores da versão 1.4.0.
 
-Formato recomendado:
-Produto: Arroz tipo 1
-Marca: Marca exemplo
-Preço: 5,99
-Quantidade: 1 kg
-Categoria: Mercado e mercearia
-Loja: Nome da loja
-Endereço: Rua Exemplo, 100
-Cidade: Arcoverde
-UF: PE
-
-Os dados colados são preenchidos nos formulários; o usuário deve revisar e salvar a loja e o preço.
+Observação:
+A lista indica o menor preço entre os preços cadastrados na Central. Os dados dependem da atualização manual dos cadastros.

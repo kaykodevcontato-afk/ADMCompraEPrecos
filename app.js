@@ -1,5 +1,7 @@
 const $ = id => document.getElementById(id);
 const KEY = 'comprae-central-v1';
+const SHOPPING_LIST_KEY = 'comprae-shopping-list-v1';
+let shoppingList = JSON.parse(localStorage.getItem(SHOPPING_LIST_KEY) || '[]');
 let db = JSON.parse(localStorage.getItem(KEY) || '{"stores":[],"prices":[]}');
 const money = n => Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -42,9 +44,47 @@ function renderComparison(){
  let items=db.prices.filter(p=>(!q||norm(p.name+' '+p.brand+' '+p.category).includes(q))&&(!cat||p.category===cat));
  const groups=new Map();items.forEach(p=>{const k=productKey(p);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(p);});
  if(!groups.size){$('comparisonResults').innerHTML=`<div class="empty-state"><span>${q?'⌕':'↗'}</span><strong>${q?'Nenhum resultado encontrado':'Pesquise um produto'}</strong><p>${q?'Não há produtos correspondentes aos filtros selecionados.':'Os estabelecimentos com os menores preços aparecerão aqui.'}</p></div>`;return;}
- $('comparisonResults').innerHTML=[...groups.values()].map(group=>{group.sort((a,b)=>a.price-b.price);const p=group[0];const label=`${p.amount} ${p.unit}${p.brand?' · '+p.brand:''}`;const hasRange=group.length>1&&group[0].price!==group[group.length-1].price;return `<div class="result-group"><div class="result-title"><strong>${esc(p.name)}</strong><small>${esc(p.category)} · ${esc(label)}</small></div>${group.map((item,i)=>{const store=storeById(item.storeId);const isCheapest=i===0;const isCostliest=hasRange&&i===group.length-1;const offerClass=isCheapest?'best':isCostliest?'costliest':'';const tag=isCheapest?'<span class="best-tag">MENOR PREÇO</span>':isCostliest?'<span class="highest-tag">MAIOR PREÇO</span>':'<span class="normal-tag">Comparar</span>';return `<div class="offer ${offerClass}"><div class="offer-name"><strong>${esc(store?.name||'Estabelecimento')}</strong><small>${esc([store?.city||store?.location,store?.address].filter(Boolean).join(' · ')||store?.type||'')}</small></div><div class="offer-price">${money(item.price)}</div>${tag}</div>`}).join('')}</div>`}).join('');
+ $('comparisonResults').innerHTML=[...groups.entries()].map(([key,group])=>{group.sort((a,b)=>a.price-b.price);const p=group[0];const label=`${p.amount} ${p.unit}${p.brand?' · '+p.brand:''}`;const hasRange=group.length>1&&group[0].price!==group[group.length-1].price;const already=shoppingList.some(x=>x.key===key);return `<div class="result-group"><div class="result-title"><div><strong>${esc(p.name)}</strong><small>${esc(p.category)} · ${esc(label)}</small></div><button class="btn ${already?'ghost':'primary'} add-to-shopping-list" type="button" data-list-key="${esc(key)}">${already?'Na lista ✓':'＋ Adicionar à lista'}</button></div>${group.map((item,i)=>{const store=storeById(item.storeId);const isCheapest=i===0;const isCostliest=hasRange&&i===group.length-1;const offerClass=isCheapest?'best':isCostliest?'costliest':'';const tag=isCheapest?'<span class="best-tag">MENOR PREÇO</span>':isCostliest?'<span class="highest-tag">MAIOR PREÇO</span>':'<span class="normal-tag">Comparar</span>';return `<div class="offer ${offerClass}"><div class="offer-name"><strong>${esc(store?.name||'Estabelecimento')}</strong><small>${esc([store?.city||store?.location,store?.address].filter(Boolean).join(' · ')||store?.type||'')}</small></div><div class="offer-price">${money(item.price)}</div>${tag}</div>`}).join('')}</div>`}).join('');
 }
 $('searchInput').addEventListener('input',renderComparison);$('categoryFilter').addEventListener('change',renderComparison);$('clearSearch').onclick=()=>{$('searchInput').value='';$('categoryFilter').value='';renderComparison();};
+
+function saveShoppingList(){localStorage.setItem(SHOPPING_LIST_KEY,JSON.stringify(shoppingList));}
+function renderShoppingList(){
+ const host=$('shoppingListItems'),summary=$('shoppingListSummary');
+ if(!shoppingList.length){host.innerHTML='<div class="empty-state compact-empty">Sua lista ainda está vazia. Pesquise um produto e clique em “Adicionar à lista”.</div>';summary.hidden=true;return;}
+ host.innerHTML=shoppingList.map((item,index)=>`<article class="shopping-list-item"><div class="shopping-check"><input type="checkbox" aria-label="Marcar ${esc(item.name)} como comprado"></div><div class="shopping-item-main"><strong>${esc(item.name)}</strong><small>${esc([item.brand,item.amount+' '+item.unit].filter(Boolean).join(' · '))}</small><span>Comprar em: <b>${esc(item.storeName)}</b></span><small>${esc([item.city,item.address].filter(Boolean).join(' · '))}</small></div><div class="shopping-item-price"><strong>${money(item.price)}</strong><small>menor preço encontrado</small></div><button class="remove-list-item" type="button" data-remove-list="${index}" aria-label="Remover ${esc(item.name)}">×</button></article>`).join('');
+ const total=shoppingList.reduce((sum,item)=>sum+Number(item.price||0),0);
+ summary.hidden=false;summary.innerHTML=`<strong>${shoppingList.length} produto(s) na lista</strong><strong>Total estimado: ${money(total)}</strong>`;
+}
+function addToShoppingList(key){
+ const group=db.prices.filter(p=>productKey(p)===key).sort((a,b)=>a.price-b.price);
+ if(!group.length)return;
+ const p=group[0],store=storeById(p.storeId);
+ const item={key,name:p.name,brand:p.brand||'',amount:p.amount,unit:p.unit,price:Number(p.price),storeName:store?.name||'Estabelecimento',city:store?.city||store?.location||'',address:store?.address||''};
+ const index=shoppingList.findIndex(x=>x.key===key);
+ if(index>=0)shoppingList[index]=item;else shoppingList.push(item);
+ saveShoppingList();renderShoppingList();renderComparison();
+ toast(index>=0?'Oferta atualizada na sua lista.':'Produto adicionado à lista!');
+}
+$('comparisonResults').addEventListener('click',event=>{
+ const button=event.target.closest('[data-list-key]');
+ if(button)addToShoppingList(button.dataset.listKey);
+});
+$('shoppingListItems').addEventListener('click',event=>{
+ const button=event.target.closest('[data-remove-list]');
+ if(!button)return;
+ shoppingList.splice(Number(button.dataset.removeList),1);saveShoppingList();renderShoppingList();renderComparison();
+});
+$('clearShoppingList').addEventListener('click',()=>{
+ if(!shoppingList.length)return;
+ if(confirm('Deseja limpar todos os produtos da sua lista?')){shoppingList=[];saveShoppingList();renderShoppingList();renderComparison();}
+});
+$('printShoppingList').addEventListener('click',()=>{
+ if(!shoppingList.length){toast('Adicione produtos à lista antes de imprimir.');return;}
+ window.print();
+});
+renderShoppingList();
+
 
 // BACKUP: exporta estabelecimentos e preços para um arquivo JSON.
 function downloadBackup(){

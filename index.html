@@ -46,6 +46,17 @@
       <div id="comparisonResults" class="comparison-results">
         <div class="empty-state"><span>⌕</span><strong>Pesquise um produto</strong><p>Os estabelecimentos com os menores preços aparecerão aqui.</p></div>
       </div>
+      <section class="shopping-list-panel" aria-labelledby="shoppingListTitle">
+        <div class="section-heading compact">
+          <div><p class="eyebrow">PLANEJAMENTO DE COMPRAS</p><h2 id="shoppingListTitle">Minha lista de compras</h2><small>Adicione os produtos pesquisados e consulte onde cada um está mais barato.</small></div>
+          <div class="shopping-list-actions">
+            <button class="btn primary" type="button" id="printShoppingList">Imprimir lista</button>
+            <button class="btn ghost" type="button" id="clearShoppingList">Limpar lista</button>
+          </div>
+        </div>
+        <div id="shoppingListItems" class="shopping-list-items"><div class="empty-state compact-empty">Sua lista ainda está vazia. Pesquise um produto e clique em “Adicionar à lista”.</div></div>
+        <div id="shoppingListSummary" class="shopping-list-summary" hidden></div>
+      </section>
     </section>
 
     <section class="admin-grid">
