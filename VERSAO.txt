@@ -1,13 +1,11 @@
 COMPRAÊ — CENTRAL DE PREÇOS
-Versão: 1.6.3
+Versão: 1.6.4
 Data: 15/12/2026
 
-Novidade:
-- Comparação por preço equivalente ativada somente para Frutas e Hortifruti.
-- Conversão de kg e g para preço por kg.
-- Conversão de unidade e dúzia para preço por unidade.
-- Ordenação do menor para o maior preço equivalente.
-- Exibição do preço cobrado e do preço equivalente nas ofertas.
-- Lista de compras seleciona a oferta com menor preço equivalente e mantém o preço efetivamente cobrado.
-- Demais categorias mantêm a comparação anterior.
-- Mantidas as correções das versões anteriores.
+Melhorias de interface:
+- Cadastro das lojas pode ser ocultado ou mostrado.
+- Cadastro de preço e cadastro rápido podem ser ocultados ou mostrados.
+- Tabela de preços cadastrados pode ser ocultada ou mostrada.
+- Seções de gerenciamento iniciam recolhidas para priorizar a consulta de preços.
+- Ao editar uma loja ou preço, a respectiva seção abre automaticamente.
+- Mantidas as funcionalidades da versão 1.6.3.

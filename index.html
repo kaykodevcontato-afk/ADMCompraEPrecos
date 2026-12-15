@@ -61,7 +61,8 @@
 
     <section class="admin-grid">
       <section class="panel">
-        <div class="section-heading compact"><div><p class="eyebrow">BASE DE LOJAS</p><h2>Cadastro das lojas</h2></div></div>
+        <div class="section-heading compact collapsible-heading"><div><p class="eyebrow">BASE DE LOJAS</p><h2>Cadastro das lojas</h2><small>Adicione e gerencie estabelecimentos.</small></div><button class="btn ghost small section-toggle" type="button" data-toggle-panel="storeContent" aria-expanded="false">＋ Mostrar</button></div>
+        <div id="storeContent" class="collapsible-content" hidden>
         <form id="storeForm" class="form-grid">
           <input type="hidden" id="storeId">
           <label class="full">Nome do estabelecimento<input id="storeName" required maxlength="70" placeholder="Ex.: Mercado Central"></label>
@@ -76,10 +77,12 @@
           <div class="form-actions full"><button class="btn primary" type="submit" id="storeSubmit">+ Cadastrar estabelecimento</button><button class="btn ghost hidden" type="button" id="storeCancel">Cancelar edição</button></div>
         </form>
         <div id="storeList" class="store-list"></div>
+        </div>
       </section>
 
       <section class="panel">
-        <div class="section-heading compact"><div><p class="eyebrow">CATÁLOGO E VALORES</p><h2>Cadastro de preço</h2></div></div>
+        <div class="section-heading compact collapsible-heading"><div><p class="eyebrow">CATÁLOGO E VALORES</p><h2>Cadastro de preço</h2><small>Registre produtos e preços dos estabelecimentos.</small></div><button class="btn ghost small section-toggle" type="button" data-toggle-panel="priceContent" aria-expanded="false">＋ Mostrar</button></div>
+        <div id="priceContent" class="collapsible-content" hidden>
         <div class="quick-launch">
             <div><strong>Cadastro rápido de produto</strong><small>Leia o código de barras, adicione uma foto e preencha os dados básicos.</small></div>
             <button class="btn primary" type="button" id="openQuickProduct">＋ Abrir cadastro rápido</button>
@@ -122,13 +125,16 @@
           <div class="form-actions full"><button class="btn primary" type="submit" id="priceSubmit">+ Registrar preço</button><button class="btn ghost hidden" type="button" id="priceCancel">Cancelar edição</button></div>
           <p class="hint full">Para comparar corretamente, cadastre o mesmo produto com a mesma marca, quantidade e unidade em cada estabelecimento.</p>
         </form>
+        </div>
       </section>
     </section>
 
     <section class="panel records-panel">
-      <div class="section-heading compact"><div><p class="eyebrow">GERENCIAMENTO</p><h2>Preços cadastrados</h2></div><button class="btn ghost small" id="clearSearch">Limpar pesquisa</button></div>
+      <div class="section-heading compact collapsible-heading"><div><p class="eyebrow">GERENCIAMENTO</p><h2>Preços cadastrados</h2><small>Consulte, edite ou exclua preços registrados.</small></div><div class="heading-actions"><button class="btn ghost small" id="clearSearch">Limpar pesquisa</button><button class="btn ghost small section-toggle" type="button" data-toggle-panel="recordsContent" aria-expanded="false">＋ Mostrar</button></div></div>
+      <div id="recordsContent" class="collapsible-content" hidden>
       <div class="table-wrap"><table><thead><tr><th>Produto</th><th>Estabelecimento</th><th>Apresentação</th><th>Preço</th><th>Atualização</th><th>Ações</th></tr></thead><tbody id="priceTable"><tr><td colspan="6" class="table-empty">Nenhum preço cadastrado ainda.</td></tr></tbody></table></div>
-    </section>
+    </div>
+      </section>
     <footer>CompraÊ <span>•</span> Central administrativa de comparação de preços <span>•</span> Os valores dependem dos cadastros realizados.</footer>
   </main>
   <div id="toast" class="toast" role="status"></div>

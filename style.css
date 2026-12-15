@@ -187,3 +187,15 @@
 
 /* Preço equivalente para comparação de Frutas e Hortifruti */
 .comparable-price{display:block;font-size:.72rem;font-weight:600;opacity:.78;margin-top:2px;white-space:nowrap}
+
+/* Seções recolhíveis: visual mais limpo e foco na consulta */
+.collapsible-heading{align-items:center;gap:12px}
+.collapsible-heading small{display:block;color:var(--muted,#6b7280);font-size:.78rem;margin-top:3px}
+.section-toggle{white-space:nowrap;flex-shrink:0}
+.collapsible-content[hidden]{display:none!important}
+.heading-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+@media(max-width:640px){
+ .collapsible-heading{align-items:flex-start}
+ .heading-actions{width:100%;justify-content:flex-start}
+ .section-toggle{min-width:100px}
+}
