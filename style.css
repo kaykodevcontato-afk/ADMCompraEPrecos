@@ -112,3 +112,12 @@
 @media (max-width: 540px) {
   .highest-tag, .best-tag { white-space: normal; text-align: center; }
 }
+
+
+/* Importação de dados por copiar e colar no cadastro rápido */
+.paste-import{margin:12px 0 16px;padding:14px;border:1px dashed #9fcbd7;border-radius:12px;background:#fff}
+.paste-import strong{display:block;color:#173b57;font-size:13px}
+.paste-import p{margin:5px 0 9px;color:#64798a;font-size:11px;line-height:1.5}
+.paste-import textarea{display:block;width:100%;min-height:132px;resize:vertical;padding:11px;border:1px solid #d6e0e9;border-radius:9px;background:#fbfdff;color:#17344d;font:12px/1.55 monospace}
+.paste-import-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.paste-import>small{display:block;margin-top:8px;color:#64798a;font-size:11px;line-height:1.5}

@@ -76,6 +76,16 @@
           <section id="quickProductPanel" class="quick-panel hidden" aria-label="Cadastro rápido por código de barras">
             <div class="quick-panel-head"><div><span class="quick-kicker">CADASTRO ALTERNATIVO</span><h3>Identificar produto</h3></div><button class="text-btn" type="button" id="closeQuickProduct">Fechar</button></div>
             <div class="quick-actions"><button class="btn primary" type="button" id="startScanner">▣ Ler código com a câmera</button><button class="btn ghost" type="button" id="stopScanner" disabled>Parar câmera</button></div>
+            <section class="paste-import">
+              <strong>📋 Colar informações do produto e da loja</strong>
+              <p>Cole aqui um texto com os dados copiados de uma lista, site, planilha ou mensagem. O sistema identifica os campos e preenche os cadastros para você revisar.</p>
+              <textarea id="quickPasteData" rows="7" placeholder="Produto: Arroz tipo 1&#10;Marca: Tio João&#10;Código de barras: 789...&#10;Preço: 5,99&#10;Quantidade: 1&#10;Unidade: kg&#10;Categoria: Mercado e mercearia&#10;Loja: Novo Atacarejo&#10;Endereço: Rua Exemplo, 100&#10;Cidade: Arcoverde&#10;UF: PE"></textarea>
+              <div class="paste-import-actions">
+                <button class="btn primary" type="button" id="applyQuickPaste">Preencher cadastro com texto</button>
+                <button class="btn ghost" type="button" id="clearQuickPaste">Limpar texto</button>
+              </div>
+              <small id="pasteImportStatus" aria-live="polite">Você pode colar os dados em linhas no formato “Campo: informação”.</small>
+            </section>
             <video id="barcodeVideo" class="scanner-video hidden" playsinline muted></video>
             <p id="scannerStatus" class="scanner-status" aria-live="polite">Inicie a câmera para ler o código de barras ou digite o número abaixo.</p>
             <div class="quick-fields">

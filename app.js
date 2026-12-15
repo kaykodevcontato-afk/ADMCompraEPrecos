@@ -159,6 +159,102 @@ async function lookupQuickBarcode(){
     $("lookupStatus").textContent="Não foi possível consultar o catálogo agora. Confira sua internet ou preencha manualmente.";
   }
 }
+
+// Importação por copiar e colar: aceita texto Campo: valor ou JSON simples.
+function parsePastedProductStore(raw){
+  const aliases = {
+    name:["produto","nome","nome do produto","descrição","descricao","item"],
+    brand:["marca","fabricante"],
+    barcode:["codigo de barras","código de barras","ean","gtin","codigo","código"],
+    price:["preco","preço","valor","valor unitario","valor unitário"],
+    amount:["quantidade","qtd","peso","volume"],
+    unit:["unidade","un","medida"],
+    category:["categoria","departamento","seção","secao"],
+    store:["loja","estabelecimento","mercado","supermercado"],
+    address:["endereco","endereço","logradouro"],
+    city:["cidade","municipio","município"],
+    uf:["uf","estado"],
+    storeType:["tipo de comercio","tipo de comércio","tipo da loja","tipo"],
+    deliveryFee:["taxa de entrega","frete"]
+  };
+  const cleanKey = value => norm(value).replace(/[:：]+$/,"");
+  const data = {};
+  try{
+    const parsed = JSON.parse(raw);
+    if(parsed && typeof parsed === "object" && !Array.isArray(parsed)){
+      Object.entries(parsed).forEach(([key,value])=>{if(value!==null&&value!==undefined)data[cleanKey(key)]=String(value);});
+    }
+  }catch(e){
+    raw.split(/\r?\n/).forEach(line=>{
+      const match=line.match(/^\s*([^:：=]{2,45})\s*[:：=]\s*(.*?)\s*$/);
+      if(match)data[cleanKey(match[1])]=match[2];
+    });
+  }
+  const result={};
+  for(const [field,names] of Object.entries(aliases)){
+    const found=Object.entries(data).find(([key])=>names.some(name=>cleanKey(name)===key));
+    if(found)result[field]=found[1].trim();
+  }
+  return result;
+}
+function selectOptionByText(select, value){
+  if(!value)return false;
+  const wanted=norm(value);
+  const option=[...select.options].find(o=>norm(o.value)===wanted||norm(o.textContent)===wanted||norm(o.textContent).startsWith(wanted+" "));
+  if(option){select.value=option.value;select.dispatchEvent(new Event("change"));return true;}
+  return false;
+}
+$("applyQuickPaste").addEventListener("click",()=>{
+  const raw=$("quickPasteData").value.trim();
+  if(!raw){toast("Cole as informações do produto e da loja primeiro.");return;}
+  const d=parsePastedProductStore(raw);
+  let filled=0;
+  const set=(id,value)=>{if(value!==undefined&&value!==""){$(id).value=value;filled++;}};
+  set("quickName",d.name);set("quickBrand",d.brand);set("quickBarcode",d.barcode);
+  if(d.name)set("productName",d.name);
+  if(d.brand)set("productBrand",d.brand);
+  if(d.barcode)set("quickBarcode",d.barcode.replace(/\D/g,""));
+  if(d.price)set("priceValue",d.price.replace(/[R$\s]/g,"").replace(",","."));
+  if(d.amount){
+    const amountMatch=d.amount.match(/[\d.,]+/);
+    if(amountMatch)set("productAmount",amountMatch[0].replace(",","."));
+    const unitMatch=d.amount.match(/[a-zA-ZÀ-ÿ]+/);
+    if(unitMatch&&!d.unit)d.unit=unitMatch[0];
+  }
+  if(d.unit)selectOptionByText($("productUnit"),d.unit);
+  if(d.category){
+    const matched=selectOptionByText($("productCategory"),d.category);
+    if(!matched){$("productCategory").value="Personalizado";$("productCategory").dispatchEvent(new Event("change"));set("customCategory",d.category);}
+  }
+  // Dados da loja são preenchidos no formulário próprio; o usuário confirma o cadastro.
+  if(d.store)set("storeName",d.store);
+  if(d.address)set("storeAddress",d.address);
+  if(d.city)set("storeCity",d.city);
+  if(d.uf){
+    const uf=d.uf.trim().toUpperCase();
+    if([...$("storeUF").options].some(o=>o.value===uf))set("storeUF",uf);
+    else if([...$("storeUF").options].some(o=>norm(o.textContent)===norm(d.uf)))selectOptionByText($("storeUF"),d.uf);
+  }
+  if(d.storeType){
+    if(!selectOptionByText($("storeType"),d.storeType)){
+      $("storeType").value="Personalizado";$("storeType").dispatchEvent(new Event("change"));set("customStoreType",d.storeType);
+    }
+  }
+  if(d.deliveryFee){$("deliveryType").value="from";$("deliveryType").dispatchEvent(new Event("change"));set("deliveryFee",d.deliveryFee.replace(/[R$\s]/g,"").replace(",",".") );}
+  if(d.store){
+    const existing=db.stores.find(store=>norm(store.name)===norm(d.store));
+    if(existing){$("priceStore").value=existing.id;}
+  }
+  $("pasteImportStatus").textContent=filled
+    ? `${filled} campo(s) preenchido(s). Confira os dados. Salve a loja no formulário “Cadastro das lojas” e depois selecione-a para registrar o preço.`
+    : "Não reconheci os campos. Use linhas no formato “Produto: Arroz”, “Loja: Mercado” e “Preço: 5,99”.";
+  if(filled)toast("Informações copiadas para os cadastros. Revise antes de salvar.");
+});
+$("clearQuickPaste").addEventListener("click",()=>{
+  $("quickPasteData").value="";
+  $("pasteImportStatus").textContent="Você pode colar os dados em linhas no formato “Campo: informação”.";
+});
+
 $("lookupBarcode").addEventListener("click",lookupQuickBarcode);
 $("quickBarcode").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();lookupQuickBarcode();}});
 $("quickBarcode").addEventListener("change",lookupQuickBarcode);
