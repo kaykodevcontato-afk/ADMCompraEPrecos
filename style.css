@@ -160,3 +160,11 @@
  .shopping-item-main>strong,.shopping-item-main span,.shopping-item-main small,.shopping-item-price strong,.shopping-item-price small{color:#111!important}
  .shopping-list-summary{background:#fff!important;border:1px solid #aaa!important;color:#111!important}
 }
+
+.shopping-list-summary{display:grid;gap:8px}
+.shopping-list-summary .summary-line,.shopping-list-summary .summary-savings{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.shopping-list-summary .summary-line{font-size:12px}
+.shopping-list-summary .summary-savings{margin-top:3px;padding-top:10px;border-top:1px solid #c8e1d6;color:#116b4d;font-size:14px}
+.shopping-list-summary .summary-savings strong{font-size:19px}
+.shopping-list-summary .summary-note{color:#587568;font-size:10px;line-height:1.5}
+@media print{.shopping-list-summary .summary-savings,.shopping-list-summary .summary-savings strong{color:#111!important}}

@@ -54,13 +54,21 @@ function renderShoppingList(){
  if(!shoppingList.length){host.innerHTML='<div class="empty-state compact-empty">Sua lista ainda está vazia. Pesquise um produto e clique em “Adicionar à lista”.</div>';summary.hidden=true;return;}
  host.innerHTML=shoppingList.map((item,index)=>`<article class="shopping-list-item"><div class="shopping-check"><input type="checkbox" aria-label="Marcar ${esc(item.name)} como comprado"></div><div class="shopping-item-main"><strong>${esc(item.name)}</strong><small>${esc([item.brand,item.amount+' '+item.unit].filter(Boolean).join(' · '))}</small><span>Comprar em: <b>${esc(item.storeName)}</b></span><small>${esc([item.city,item.address].filter(Boolean).join(' · '))}</small></div><div class="shopping-item-price"><strong>${money(item.price)}</strong><small>menor preço encontrado</small></div><button class="remove-list-item" type="button" data-remove-list="${index}" aria-label="Remover ${esc(item.name)}">×</button></article>`).join('');
  const total=shoppingList.reduce((sum,item)=>sum+Number(item.price||0),0);
- summary.hidden=false;summary.innerHTML=`<strong>${shoppingList.length} produto(s) na lista</strong><strong>Total estimado: ${money(total)}</strong>`;
+ const comparison=shoppingList.reduce((acc,item)=>{
+   const current=db.prices.filter(p=>productKey(p)===item.key);
+   const highest=current.length?Math.max(...current.map(p=>Number(p.price)||0)):Number(item.highestPrice||item.price||0);
+   acc.highestTotal+=highest;
+   acc.savings+=Math.max(0,highest-Number(item.price||0));
+   return acc;
+ },{highestTotal:0,savings:0});
+ summary.hidden=false;
+ summary.innerHTML=`<div class="summary-line"><span>${shoppingList.length} produto(s) na lista</span><strong>Total comprando pelos menores preços: ${money(total)}</strong></div><div class="summary-line"><span>Total se comprasse pelos maiores preços cadastrados</span><strong>${money(comparison.highestTotal)}</strong></div><div class="summary-savings"><span>Economia possível escolhendo os menores preços</span><strong>${money(comparison.savings)}</strong></div><small class="summary-note">Economia estimada pela diferença entre o maior e o menor preço cadastrado para cada produto. Não inclui frete ou deslocamento.</small>`;
 }
 function addToShoppingList(key){
  const group=db.prices.filter(p=>productKey(p)===key).sort((a,b)=>a.price-b.price);
  if(!group.length)return;
- const p=group[0],store=storeById(p.storeId);
- const item={key,name:p.name,brand:p.brand||'',amount:p.amount,unit:p.unit,price:Number(p.price),storeName:store?.name||'Estabelecimento',city:store?.city||store?.location||'',address:store?.address||''};
+ const p=group[0],store=storeById(p.storeId),highest=group[group.length-1],highestStore=storeById(highest.storeId);
+ const item={key,name:p.name,brand:p.brand||'',amount:p.amount,unit:p.unit,price:Number(p.price),storeName:store?.name||'Estabelecimento',city:store?.city||store?.location||'',address:store?.address||'',highestPrice:Number(highest.price),highestStoreName:highestStore?.name||'Estabelecimento'};
  const index=shoppingList.findIndex(x=>x.key===key);
  if(index>=0)shoppingList[index]=item;else shoppingList.push(item);
  saveShoppingList();renderShoppingList();renderComparison();
