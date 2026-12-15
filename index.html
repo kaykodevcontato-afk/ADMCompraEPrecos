@@ -80,9 +80,10 @@
             <p id="scannerStatus" class="scanner-status" aria-live="polite">Inicie a câmera para ler o código de barras ou digite o número abaixo.</p>
             <div class="quick-fields">
               <label class="full">Código de barras<input id="quickBarcode" inputmode="numeric" autocomplete="off" placeholder="Número EAN/GTIN ou leitura de um leitor"></label>
-              <label class="full">Nome do produto<input id="quickName" maxlength="90" placeholder="Ex.: Arroz tipo 1"></label>
+              <div class="quick-lookup-row full"><button class="btn ghost" type="button" id="lookupBarcode">Buscar produto pelo código</button><span id="lookupStatus" aria-live="polite">A busca consulta o catálogo Open Food Facts.</span></div>
+              <label class="full">Nome do produto<input id="quickName" maxlength="90" placeholder="Será preenchido ao localizar o código; você pode editar"></label>
               <label>Marca (opcional)<input id="quickBrand" maxlength="70" placeholder="Marca"></label>
-              <label>Foto do produto<input id="quickPhoto" type="file" accept="image/*" capture="environment"></label>
+              <div class="photo-capture-field"><span>Foto do produto</span><button class="btn ghost" type="button" id="takeProductPhoto">📷 Tirar foto</button><input id="quickPhoto" class="hidden" type="file" accept="image/*" capture="environment"></div>
             </div>
             <div class="quick-preview-row"><img id="quickPhotoPreview" class="quick-photo-preview hidden" alt="Prévia da foto"><button class="btn primary" type="button" id="useQuickProduct">Usar dados e continuar →</button></div>
             <p class="hint">A câmera lê o número do código. O nome e a marca podem ser informados manualmente. A foto é otimizada para não ocupar tanto espaço.</p>

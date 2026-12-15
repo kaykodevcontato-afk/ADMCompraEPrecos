@@ -65,3 +65,7 @@
 .quick-fields input{width:100%;min-width:0;padding:11px;border:1px solid #d6e0e9;border-radius:9px;background:#fff;font:inherit;color:#17344d}
 .quick-preview-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}.quick-photo-preview{width:76px;height:76px;object-fit:cover;border-radius:10px;border:1px solid #d6e0e9}
 @media(max-width:600px){.quick-launch{align-items:flex-start;flex-direction:column}.quick-fields{grid-template-columns:1fr}.quick-fields .full{grid-column:auto}}
+
+.quick-lookup-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.quick-lookup-row span{font-size:11px;color:#64798a}
+.photo-capture-field{display:flex;flex-direction:column;align-items:flex-start;gap:7px;font-size:12px;font-weight:700;color:#38536b}

@@ -119,6 +119,50 @@ render();
 // INÍCIO DO MÓDULO DE CADASTRO RÁPIDO
 let quickStream=null, quickDetector=null, quickScanActive=false, quickPhotoData="";
 const quickVideo=$("barcodeVideo"), quickStatus=$("scannerStatus");
+
+async function lookupQuickBarcode(){
+  const code=$("quickBarcode").value.trim();
+  if(!code){$("lookupStatus").textContent="Informe ou leia um código de barras primeiro.";return;}
+  $("lookupStatus").textContent="Consultando catálogo de produtos...";
+  try{
+    const response=await fetch("https://world.openfoodfacts.org/api/v2/product/"+encodeURIComponent(code)+".json?fields=product_name,product_name_pt,brands,image_front_url,image_url,quantity,categories");
+    if(!response.ok)throw new Error("Falha na consulta");
+    const result=await response.json();
+    if(result.status!==1||!result.product){
+      $("lookupStatus").textContent="Produto não encontrado no catálogo. Digite o nome e a marca manualmente.";
+      return;
+    }
+    const p=result.product;
+    const name=p.product_name_pt||p.product_name||"";
+    if(name)$("quickName").value=name;
+    if(p.brands)$("quickBrand").value=p.brands.split(",")[0].trim();
+    const imageUrl=p.image_front_url||p.image_url||"";
+    if(imageUrl){
+      try{
+        const imageResponse=await fetch(imageUrl);
+        if(imageResponse.ok){
+          const blob=await imageResponse.blob();
+          const file=new File([blob],"produto-catalogo.jpg",{type:blob.type||"image/jpeg"});
+          const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);});
+          const img=await new Promise((resolve,reject)=>{const i=new Image();i.onload=()=>resolve(i);i.onerror=reject;i.src=data;});
+          const scale=Math.min(1,700/Math.max(img.width,img.height)),canvas=document.createElement("canvas");
+          canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
+          canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);
+          quickPhotoData=canvas.toDataURL("image/jpeg",0.72);
+          $("quickPhotoPreview").src=quickPhotoData;$("quickPhotoPreview").classList.remove("hidden");
+        }
+      }catch(imageError){}
+    }
+    $("lookupStatus").textContent="Produto localizado! Confira e edite o nome, a marca ou a foto se necessário.";
+    toast("Produto encontrado pelo código de barras.");
+  }catch(error){
+    $("lookupStatus").textContent="Não foi possível consultar o catálogo agora. Confira sua internet ou preencha manualmente.";
+  }
+}
+$("lookupBarcode").addEventListener("click",lookupQuickBarcode);
+$("quickBarcode").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();lookupQuickBarcode();}});
+$("quickBarcode").addEventListener("change",lookupQuickBarcode);
+$("takeProductPhoto").addEventListener("click",()=>$("quickPhoto").click());
 $("openQuickProduct").addEventListener("click",()=>{$("quickProductPanel").classList.remove("hidden");$("quickName").focus();});
 $("closeQuickProduct").addEventListener("click",()=>{stopQuickScanner("Leitura encerrada.");$("quickProductPanel").classList.add("hidden");});
 function stopQuickScanner(message){
@@ -130,7 +174,7 @@ function stopQuickScanner(message){
 }
 async function quickScanLoop(){
   if(!quickScanActive||!quickDetector||!quickVideo)return;
-  try{if(quickVideo.readyState>=2){const found=await quickDetector.detect(quickVideo);if(found.length&&found[0].rawValue){$("quickBarcode").value=found[0].rawValue;stopQuickScanner("Código lido: "+found[0].rawValue);toast("Código de barras identificado!");return;}}}catch(e){}
+  try{if(quickVideo.readyState>=2){const found=await quickDetector.detect(quickVideo);if(found.length&&found[0].rawValue){$("quickBarcode").value=found[0].rawValue;stopQuickScanner("Código lido: "+found[0].rawValue);toast("Código de barras identificado!");lookupQuickBarcode();return;}}}catch(e){}
   if(quickScanActive)requestAnimationFrame(quickScanLoop);
 }
 $("startScanner").addEventListener("click",async()=>{
