@@ -199,3 +199,7 @@
  .heading-actions{width:100%;justify-content:flex-start}
  .section-toggle{min-width:100px}
 }
+
+/* Correção robusta dos painéis recolhíveis */
+.collapsible-content.is-collapsed{display:none!important}
+.collapsible-content:not(.is-collapsed){display:block!important}

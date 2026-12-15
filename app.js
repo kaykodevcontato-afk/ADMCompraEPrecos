@@ -49,21 +49,21 @@ function render(){
   renderTable();renderComparison();
 }
 
-// Seções recolhíveis para manter a tela inicial mais limpa.
+// Seções recolhíveis: controle por classe para funcionar de forma consistente.
 document.addEventListener('click',event=>{
  const button=event.target.closest('[data-toggle-panel]');
  if(!button)return;
  const panel=$(button.dataset.togglePanel);
  if(!panel)return;
- const willOpen=panel.hidden;
- panel.hidden=!willOpen;
+ const willOpen=panel.classList.contains('is-collapsed');
+ panel.classList.toggle('is-collapsed',!willOpen);
  button.setAttribute('aria-expanded',String(willOpen));
  button.textContent=willOpen?'− Ocultar':'＋ Mostrar';
 });
 function openSection(panelId){
  const panel=$(panelId);
  if(!panel)return;
- panel.hidden=false;
+ panel.classList.remove('is-collapsed');
  const button=document.querySelector(`[data-toggle-panel="${panelId}"]`);
  if(button){button.setAttribute('aria-expanded','true');button.textContent='− Ocultar';}
 }

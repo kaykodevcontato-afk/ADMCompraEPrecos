@@ -1,11 +1,10 @@
 COMPRAÊ — CENTRAL DE PREÇOS
-Versão: 1.6.4
+Versão: 1.6.5
 Data: 15/12/2026
 
-Melhorias de interface:
-- Cadastro das lojas pode ser ocultado ou mostrado.
-- Cadastro de preço e cadastro rápido podem ser ocultados ou mostrados.
-- Tabela de preços cadastrados pode ser ocultada ou mostrada.
-- Seções de gerenciamento iniciam recolhidas para priorizar a consulta de preços.
-- Ao editar uma loja ou preço, a respectiva seção abre automaticamente.
-- Mantidas as funcionalidades da versão 1.6.3.
+Correção:
+- Corrigido o controle de mostrar/ocultar dos painéis de cadastro e gerenciamento.
+- Painéis usam classe de estado explícita para alternar a exibição, evitando conflito com o atributo HTML hidden.
+- Botões atualizam corretamente o texto e o estado acessível.
+- Ao editar loja ou preço, o painel correspondente é aberto.
+- Mantidas as funcionalidades da versão 1.6.4, incluindo comparação equivalente em Frutas e Hortifruti.
