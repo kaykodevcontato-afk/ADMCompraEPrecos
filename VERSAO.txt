@@ -1,12 +1,10 @@
 COMPRAÊ — CENTRAL DE PREÇOS
-Versão: 1.5.1
+Versão: 1.6.0
 Data: 15/12/2026
 
 Última atualização:
-- O resumo da lista agora calcula a economia possível pela diferença entre o maior e o menor preço cadastrado de cada produto.
-- Exibe o total comprando pelos menores preços, o total equivalente pelos maiores preços e a economia estimada.
-- A economia é calculada por produto e somada para a lista.
-- Mantidos os recursos da versão 1.5.0: lista de compras, seleção do menor preço, persistência local e impressão.
-
-Observação:
-A economia é uma estimativa baseada nos preços cadastrados. Não inclui frete ou deslocamento.
+- Consulta de preços organizada por categoria.
+- Categorias aparecem retraídas por padrão.
+- Cada categoria tem opção Mostrar/Ocultar.
+- Botão geral para Mostrar todas ou Ocultar todas as categorias.
+- Mantidos os recursos da versão 1.5.1, incluindo lista de compras e cálculo da economia estimada.

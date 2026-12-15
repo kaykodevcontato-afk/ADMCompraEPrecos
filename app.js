@@ -39,13 +39,60 @@ $('priceCancel').onclick=resetPriceForm;
 window.editPrice=id=>{const p=db.prices.find(x=>x.id===id);if(!p)return;$('priceId').value=p.id;$('productName').value=p.name;const standardCategories=['Frutas e Hortifruti','Mercado e mercearia','Bebidas','Higiene e limpeza','Farmácia','Pet shop','Roupas','Eletrônicos','Utilidades domésticas','Outros'];if(standardCategories.includes(p.category)){$('productCategory').value=p.category;$('customCategory').value='';$('customCategoryWrap').classList.add('hidden');$('customCategory').required=false;}else{$('productCategory').value='Personalizado';$('customCategory').value=p.category;$('customCategoryWrap').classList.remove('hidden');$('customCategory').required=true;}$('priceStore').value=p.storeId;$('priceValue').value=p.price;$('productAmount').value=p.amount;$('productUnit').value=p.unit;$('productBrand').value=p.brand;$('priceSubmit').textContent='Salvar alterações';$('priceCancel').classList.remove('hidden');$('productName').focus();};
 window.deletePrice=id=>{if(!confirm('Excluir este preço cadastrado?'))return;db.prices=db.prices.filter(p=>p.id!==id);save();toast('Preço excluído.');};
 function renderTable(){const rows=[...db.prices].sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));$('priceTable').innerHTML=rows.length?rows.map(p=>{const s=storeById(p.storeId);return `<tr><td><strong>${esc(p.name)}</strong><br><small>${esc(p.category)}${p.brand?' · '+esc(p.brand):''}</small></td><td>${esc(s?.name||'Estabelecimento removido')}</td><td>${p.amount} ${esc(p.unit)}</td><td class="price-cell">${money(p.price)}</td><td>${new Date(p.updatedAt).toLocaleDateString('pt-BR')}</td><td><div class="actions"><button class="text-btn" onclick="editPrice('${p.id}')">Editar</button><button class="text-btn delete" onclick="deletePrice('${p.id}')">Excluir</button></div></td></tr>`}).join(''):'<tr><td colspan="6" class="table-empty">Nenhum preço cadastrado ainda.</td></tr>';}
+let comparisonCategoriesExpanded=false;
 function renderComparison(){
  const q=norm($('searchInput').value),cat=$('categoryFilter').value;
  let items=db.prices.filter(p=>(!q||norm(p.name+' '+p.brand+' '+p.category).includes(q))&&(!cat||p.category===cat));
- const groups=new Map();items.forEach(p=>{const k=productKey(p);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(p);});
- if(!groups.size){$('comparisonResults').innerHTML=`<div class="empty-state"><span>${q?'⌕':'↗'}</span><strong>${q?'Nenhum resultado encontrado':'Pesquise um produto'}</strong><p>${q?'Não há produtos correspondentes aos filtros selecionados.':'Os estabelecimentos com os menores preços aparecerão aqui.'}</p></div>`;return;}
- $('comparisonResults').innerHTML=[...groups.entries()].map(([key,group])=>{group.sort((a,b)=>a.price-b.price);const p=group[0];const label=`${p.amount} ${p.unit}${p.brand?' · '+p.brand:''}`;const hasRange=group.length>1&&group[0].price!==group[group.length-1].price;const already=shoppingList.some(x=>x.key===key);return `<div class="result-group"><div class="result-title"><div><strong>${esc(p.name)}</strong><small>${esc(p.category)} · ${esc(label)}</small></div><button class="btn ${already?'ghost':'primary'} add-to-shopping-list" type="button" data-list-key="${esc(key)}">${already?'Na lista ✓':'＋ Adicionar à lista'}</button></div>${group.map((item,i)=>{const store=storeById(item.storeId);const isCheapest=i===0;const isCostliest=hasRange&&i===group.length-1;const offerClass=isCheapest?'best':isCostliest?'costliest':'';const tag=isCheapest?'<span class="best-tag">MENOR PREÇO</span>':isCostliest?'<span class="highest-tag">MAIOR PREÇO</span>':'<span class="normal-tag">Comparar</span>';return `<div class="offer ${offerClass}"><div class="offer-name"><strong>${esc(store?.name||'Estabelecimento')}</strong><small>${esc([store?.city||store?.location,store?.address].filter(Boolean).join(' · ')||store?.type||'')}</small></div><div class="offer-price">${money(item.price)}</div>${tag}</div>`}).join('')}</div>`}).join('');
+ const productGroups=new Map();
+ items.forEach(p=>{const k=productKey(p);if(!productGroups.has(k))productGroups.set(k,[]);productGroups.get(k).push(p);});
+ if(!productGroups.size){
+  $('comparisonResults').innerHTML=`<div class="empty-state"><span>${q?'⌕':'↗'}</span><strong>${q?'Nenhum resultado encontrado':'Pesquise um produto'}</strong><p>${q?'Não há produtos correspondentes aos filtros selecionados.':'Os estabelecimentos com os menores preços aparecerão aqui.'}</p></div>`;
+  return;
+ }
+ const categories=new Map();
+ [...productGroups.entries()].forEach(([key,group])=>{
+  group.sort((a,b)=>a.price-b.price);
+  const category=group[0].category||'Sem categoria';
+  if(!categories.has(category))categories.set(category,[]);
+  categories.get(category).push([key,group]);
+ });
+ const sortedCategories=[...categories.entries()].sort((a,b)=>a[0].localeCompare(b[0],'pt-BR'));
+ const categoryHtml=sortedCategories.map(([category,groups])=>{
+  const isOpen=comparisonCategoriesExpanded;
+  const productsHtml=groups.map(([key,group])=>{
+   const p=group[0],label=`${p.amount} ${p.unit}${p.brand?' · '+p.brand:''}`;
+   const hasRange=group.length>1&&group[0].price!==group[group.length-1].price;
+   const already=shoppingList.some(x=>x.key===key);
+   return `<div class="result-group"><div class="result-title"><div><strong>${esc(p.name)}</strong><small>${esc(label)}</small></div><button class="btn ${already?'ghost':'primary'} add-to-shopping-list" type="button" data-list-key="${esc(key)}">${already?'Na lista ✓':'＋ Adicionar à lista'}</button></div>${group.map((item,i)=>{
+    const store=storeById(item.storeId),isCheapest=i===0,isCostliest=hasRange&&i===group.length-1;
+    const offerClass=isCheapest?'best':isCostliest?'costliest':'';
+    const tag=isCheapest?'<span class="best-tag">MENOR PREÇO</span>':isCostliest?'<span class="highest-tag">MAIOR PREÇO</span>':'<span class="normal-tag">Comparar</span>';
+    return `<div class="offer ${offerClass}"><div class="offer-name"><strong>${esc(store?.name||'Estabelecimento')}</strong><small>${esc([store?.city||store?.location,store?.address].filter(Boolean).join(' · ')||store?.type||'')}</small></div><div class="offer-price">${money(item.price)}</div>${tag}</div>`;
+   }).join('')}</div>`;
+  }).join('');
+  return `<section class="comparison-category"><button class="category-collapse-toggle" type="button" data-category-toggle="${esc(category)}" aria-expanded="${isOpen}"><span class="category-toggle-icon">${isOpen?'−':'+'}</span><span class="category-heading-text"><strong>${esc(category)}</strong><small>${groups.length} produto(s)</small></span><span class="category-state">${isOpen?'Ocultar':'Mostrar'}</span></button><div class="category-products" ${isOpen?'':'hidden'}>${productsHtml}</div></section>`;
+ }).join('');
+ $('comparisonResults').innerHTML=`<div class="comparison-category-controls"><strong>${sortedCategories.length} categoria(s)</strong><button class="btn ghost" type="button" id="toggleAllComparisonCategories">${comparisonCategoriesExpanded?'Ocultar todas':'Mostrar todas'}</button></div>${categoryHtml}`;
 }
+$('comparisonResults').addEventListener('click',event=>{
+ const toggle=event.target.closest('[data-category-toggle]');
+ if(toggle){
+  const category=toggle.dataset.categoryToggle;
+  const panel=[...$('comparisonResults').querySelectorAll('.comparison-category')].find(el=>el.querySelector('[data-category-toggle]')?.dataset.categoryToggle===category)?.querySelector('.category-products');
+  if(panel){
+   const open=panel.hidden;
+   panel.hidden=!open;
+   toggle.setAttribute('aria-expanded',String(open));
+   toggle.querySelector('.category-toggle-icon').textContent=open?'−':'+';
+   toggle.querySelector('.category-state').textContent=open?'Ocultar':'Mostrar';
+  }
+  return;
+ }
+ if(event.target.closest('#toggleAllComparisonCategories')){
+  comparisonCategoriesExpanded=!comparisonCategoriesExpanded;
+  renderComparison();
+ }
+});
 $('searchInput').addEventListener('input',renderComparison);$('categoryFilter').addEventListener('change',renderComparison);$('clearSearch').onclick=()=>{$('searchInput').value='';$('categoryFilter').value='';renderComparison();};
 
 function saveShoppingList(){localStorage.setItem(SHOPPING_LIST_KEY,JSON.stringify(shoppingList));}
