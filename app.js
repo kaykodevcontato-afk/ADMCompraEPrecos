@@ -1,10 +1,18 @@
 const $ = id => document.getElementById(id);
 const KEY = 'comprae-central-v1';
 const SHOPPING_LIST_KEY = 'comprae-shopping-list-v1';
-let shoppingList = JSON.parse(localStorage.getItem(SHOPPING_LIST_KEY) || '[]');
-let db = JSON.parse(localStorage.getItem(KEY) || '{"stores":[],"prices":[],"categories":[]}');
+function readLocalJSON(key,fallback){
+ try{const raw=localStorage.getItem(key);return raw?JSON.parse(raw):fallback;}
+ catch(error){console.warn('Dados locais inválidos:',key,error);return fallback;}
+}
+let shoppingList = readLocalJSON(SHOPPING_LIST_KEY,[]);
+if(!Array.isArray(shoppingList))shoppingList=[];
+let db = readLocalJSON(KEY,{stores:[],prices:[],categories:[]});
+if(!db || typeof db!=='object' || Array.isArray(db))db={stores:[],prices:[],categories:[]};
+if(!Array.isArray(db.stores))db.stores=[];
+if(!Array.isArray(db.prices))db.prices=[];
 if(!Array.isArray(db.categories))db.categories=[];
-db.prices.forEach(p=>{if(p.category&&!db.categories.some(c=>norm(c)===norm(p.category)))db.categories.push(p.category);});
+db.prices.forEach(p=>{if(p?.category&&!db.categories.some(c=>norm(c)===norm(p.category)))db.categories.push(p.category);});
 const money = n => Number(n).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm = s => String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase().replace(/\s+/g,' ');
@@ -218,39 +226,55 @@ $('printShoppingList').addEventListener('click',()=>{
 renderShoppingList();
 
 
-// BACKUP: exporta estabelecimentos e preços para um arquivo JSON.
+// BACKUP: exporta e restaura todos os dados do CompraÊ.
 function downloadBackup(){
-  const backup={
-    app:"CompraÊ Central de Preços",
-    version:1,
-    createdAt:new Date().toISOString(),
-    data:db
-  };
-  const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json;charset=utf-8"});
-  const url=URL.createObjectURL(blob);
-  const link=document.createElement("a");
-  const date=new Date().toISOString().slice(0,10);
-  link.href=url;
-  link.download=`backup-comprae-${date}.json`;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
-  toast("Backup baixado com sucesso!");
+  try{
+    // Sincroniza as categorias usadas nos preços antes de gerar o arquivo.
+    db.categories=[...new Set([...(db.categories||[]),...db.prices.map(p=>p.category).filter(Boolean)])];
+    const backup={
+      app:"CompraÊ Central de Preços",
+      version:2,
+      createdAt:new Date().toISOString(),
+      data:{
+        stores:db.stores,
+        prices:db.prices,
+        categories:db.categories
+      },
+      shoppingList
+    };
+    const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json;charset=utf-8"});
+    const url=URL.createObjectURL(blob);
+    const link=document.createElement("a");
+    const date=new Date().toISOString().slice(0,10);
+    link.href=url;
+    link.download=`backup-comprae-${date}.json`;
+    link.style.display="none";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    // Não revogar a URL imediatamente: alguns navegadores ainda precisam dela
+    // depois do clique para concluir o download.
+    setTimeout(()=>URL.revokeObjectURL(url),1500);
+    toast("Backup gerado. Verifique a pasta de downloads.");
+  }catch(error){
+    console.error("Erro ao gerar backup:",error);
+    toast("Erro ao gerar o backup. Tente novamente.");
+  }
 }
 
 function validBackupData(data){
   if(!data || typeof data!=="object" || !Array.isArray(data.stores) || !Array.isArray(data.prices)) return false;
+  if(data.categories!==undefined && (!Array.isArray(data.categories) || !data.categories.every(c=>typeof c==="string"))) return false;
   const storeIds=new Set();
-  for(const s of data.stores){
-    if(!s || typeof s.id!=="string" || typeof s.name!=="string" || typeof s.type!=="string") return false;
-    if(storeIds.has(s.id)) return false;
-    storeIds.add(s.id);
+  for(const store of data.stores){
+    if(!store || typeof store.id!=="string" || typeof store.name!=="string" || typeof store.type!=="string") return false;
+    if(storeIds.has(store.id)) return false;
+    storeIds.add(store.id);
   }
-  for(const p of data.prices){
-    if(!p || typeof p.id!=="string" || typeof p.storeId!=="string" || !storeIds.has(p.storeId)) return false;
-    if(typeof p.name!=="string" || !Number.isFinite(Number(p.price)) || Number(p.price)<=0) return false;
-    if(!Number.isFinite(Number(p.amount)) || Number(p.amount)<=0 || typeof p.unit!=="string") return false;
+  for(const price of data.prices){
+    if(!price || typeof price.id!=="string" || typeof price.storeId!=="string" || !storeIds.has(price.storeId)) return false;
+    if(typeof price.name!=="string" || !Number.isFinite(Number(price.price)) || Number(price.price)<=0) return false;
+    if(!Number.isFinite(Number(price.amount)) || Number(price.amount)<=0 || typeof price.unit!=="string") return false;
   }
   return true;
 }
@@ -262,32 +286,43 @@ $("restoreFile").addEventListener("change",async event=>{
   if(!file) return;
   try{
     const parsed=JSON.parse(await file.text());
+    // Aceita tanto o formato atual quanto backups antigos que guardavam
+    // stores/prices diretamente na raiz do JSON.
     const imported=parsed && parsed.data ? parsed.data : parsed;
     if(!validBackupData(imported)){
       toast("Arquivo inválido ou incompatível.");
-      event.target.value="";
       return;
     }
-    const countStores=imported.stores.length;
-    const countPrices=imported.prices.length;
-    if(!confirm(`Restaurar este backup?\n\n${countStores} estabelecimentos e ${countPrices} preços serão carregados.\n\nOs dados atuais deste navegador serão substituídos.`)){
-      event.target.value="";
-      return;
-    }
-    db={stores:imported.stores,prices:imported.prices};
-    localStorage.setItem(KEY,JSON.stringify(db));
+    const restoredCategories=[...(imported.categories||[])];
+    imported.prices.forEach(price=>{
+      if(price.category && !restoredCategories.some(category=>norm(category)===norm(price.category))){
+        restoredCategories.push(price.category);
+      }
+    });
+    const restoredDb={stores:imported.stores,prices:imported.prices,categories:restoredCategories};
+    const restoredShoppingList=Array.isArray(parsed.shoppingList)?parsed.shoppingList:shoppingList;
+    const countStores=restoredDb.stores.length;
+    const countPrices=restoredDb.prices.length;
+    if(!confirm(`Restaurar este backup?\n\n${countStores} estabelecimentos e ${countPrices} preços serão carregados.\n\nOs dados atuais deste navegador serão substituídos.`)) return;
+
+    // Grava os dois conjuntos antes de atualizar a interface.
+    localStorage.setItem(KEY,JSON.stringify(restoredDb));
+    localStorage.setItem(SHOPPING_LIST_KEY,JSON.stringify(restoredShoppingList));
+    db=restoredDb;
+    shoppingList=restoredShoppingList;
     resetStoreForm();
     resetPriceForm();
     render();
+    renderShoppingList();
     toast("Backup restaurado com sucesso!");
   }catch(error){
-    toast("Não foi possível ler o arquivo de backup.");
+    console.error("Erro ao restaurar backup:",error);
+    toast("Não foi possível restaurar. Verifique o arquivo e o espaço disponível.");
   }finally{
     event.target.value="";
   }
 });
 
-render();
 // INÍCIO DO MÓDULO DE CADASTRO RÁPIDO
 let quickStream=null, quickDetector=null, quickScanActive=false, quickPhotoData="";
 const quickVideo=$("barcodeVideo"), quickStatus=$("scannerStatus");
