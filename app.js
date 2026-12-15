@@ -105,7 +105,7 @@ $('searchInput').addEventListener('input',renderComparison);$('categoryFilter').
 function saveShoppingList(){localStorage.setItem(SHOPPING_LIST_KEY,JSON.stringify(shoppingList));}
 function renderShoppingList(){
  const host=$('shoppingListItems'),summary=$('shoppingListSummary');
- if(!shoppingList.length){host.innerHTML='<div class="empty-state compact-empty">Sua lista ainda está vazia. Pesquise um produto e clique em “Adicionar à lista”.</div>';summary.hidden=true;return;}
+ if(!shoppingList.length){host.innerHTML='<div class="empty-state compact-empty">Sua lista ainda está vazia. Pesquise um produto e clique em “Adicionar à lista”.</div>';summary.innerHTML='';summary.hidden=true;return;}
  host.innerHTML=shoppingList.map((item,index)=>`<article class="shopping-list-item"><div class="shopping-check"><input type="checkbox" aria-label="Marcar ${esc(item.name)} como comprado"></div><div class="shopping-item-main"><strong>${esc(item.name)}</strong><small>${esc([item.brand,item.amount+' '+item.unit].filter(Boolean).join(' · '))}</small><span>Comprar em: <b>${esc(item.storeName)}</b></span><small>${esc([item.city,item.address].filter(Boolean).join(' · '))}</small></div><div class="shopping-item-price"><strong>${money(item.price)}</strong><small>menor preço encontrado</small></div><button class="remove-list-item" type="button" data-remove-list="${index}" aria-label="Remover ${esc(item.name)}">×</button></article>`).join('');
  const total=shoppingList.reduce((sum,item)=>sum+Number(item.price||0),0);
  const comparison=shoppingList.reduce((acc,item)=>{
@@ -125,7 +125,9 @@ function addToShoppingList(key){
  const item={key,name:p.name,brand:p.brand||'',amount:p.amount,unit:p.unit,price:Number(p.price),storeName:store?.name||'Estabelecimento',city:store?.city||store?.location||'',address:store?.address||'',highestPrice:Number(highest.price),highestStoreName:highestStore?.name||'Estabelecimento'};
  const index=shoppingList.findIndex(x=>x.key===key);
  if(index>=0)shoppingList[index]=item;else shoppingList.push(item);
+ const currentScrollY=window.scrollY;
  saveShoppingList();renderShoppingList();
+ requestAnimationFrame(()=>window.scrollTo({top:currentScrollY,left:0,behavior:'instant'}));
  // Atualiza somente o botão clicado: não recria a consulta, não recolhe categorias
  // e mantém a posição atual da página.
  const addButton=[...document.querySelectorAll('#comparisonResults [data-list-key]')].find(button=>button.dataset.listKey===key);
@@ -140,14 +142,18 @@ $('shoppingListItems').addEventListener('click',event=>{
  const button=event.target.closest('[data-remove-list]');
  if(!button)return;
  const removed=shoppingList[Number(button.dataset.removeList)];
+ const currentScrollY=window.scrollY;
  shoppingList.splice(Number(button.dataset.removeList),1);saveShoppingList();renderShoppingList();
+ requestAnimationFrame(()=>window.scrollTo({top:currentScrollY,left:0,behavior:'instant'}));
  const addButton=[...document.querySelectorAll('#comparisonResults [data-list-key]')].find(el=>el.dataset.listKey===removed?.key);
  if(addButton){addButton.textContent='＋ Adicionar à lista';addButton.classList.remove('ghost');addButton.classList.add('primary');}
 });
 $('clearShoppingList').addEventListener('click',()=>{
- if(!shoppingList.length)return;
+ if(!shoppingList.length){renderShoppingList();return;}
  if(confirm('Deseja limpar todos os produtos da sua lista?')){
+  const currentScrollY=window.scrollY;
   shoppingList=[];saveShoppingList();renderShoppingList();
+  requestAnimationFrame(()=>window.scrollTo({top:currentScrollY,left:0,behavior:'instant'}));
   document.querySelectorAll('#comparisonResults [data-list-key]').forEach(button=>{
    button.textContent='＋ Adicionar à lista';button.classList.remove('ghost');button.classList.add('primary');
   });

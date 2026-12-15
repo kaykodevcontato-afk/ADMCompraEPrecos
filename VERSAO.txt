@@ -1,11 +1,10 @@
 COMPRAÊ — CENTRAL DE PREÇOS
-Versão: 1.6.1
+Versão: 1.6.2
 Data: 15/12/2026
 
-Correção:
-- Corrigido o comportamento ao adicionar produtos à lista de compras.
-- A consulta de preços não é mais reconstruída ao adicionar/remover itens, evitando que categorias abertas sejam recolhidas.
-- A página permanece na posição da consulta, sem pular para a seção da lista.
-- O botão do produto é atualizado diretamente para indicar “Na lista”.
-- O estado de categorias abertas é preservado quando a consulta precisa ser atualizada.
-- Mantidos os recursos da versão 1.6.0.
+Correções:
+- Mantida a consulta da categoria aberta para escolher individualmente quais produtos serão adicionados à lista.
+- Adicionar um produto não reconstrói a consulta nem desloca a página para a lista.
+- A posição atual da tela é preservada ao adicionar, remover ou limpar produtos.
+- Ao remover o último produto ou limpar a lista, o resumo e os totais são apagados e ficam ocultos.
+- Mantidos os recursos e correções da versão 1.6.1.
