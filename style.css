@@ -69,3 +69,23 @@
 .quick-lookup-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .quick-lookup-row span{font-size:11px;color:#64798a}
 .photo-capture-field{display:flex;flex-direction:column;align-items:flex-start;gap:7px;font-size:12px;font-weight:700;color:#38536b}
+
+/* Ajuste do cabeçalho em celulares: logo, título e ações sem sobreposição */
+@media (max-width: 540px) {
+  .topbar { height:auto; min-height:0; padding:12px 14px; display:flex; flex-direction:column; align-items:stretch; justify-content:center; gap:12px; }
+  .brand { width:100%; min-width:0; display:flex; align-items:center; justify-content:center; gap:10px; }
+  .brand-logo { width:46px; height:46px; flex:0 0 46px; }
+  .brand > span { min-width:0; display:flex; flex-direction:column; align-items:flex-start; }
+  .brand strong { font-size:19px; line-height:1.15; white-space:nowrap; }
+  .brand small { display:block; font-size:8px; line-height:1.4; letter-spacing:1.25px; white-space:nowrap; }
+  .header-actions { width:100%; margin:0; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:7px; }
+  .header-actions .btn { flex:0 1 auto; white-space:normal; text-align:center; line-height:1.25; }
+}
+@media (max-width: 360px) {
+  .topbar { padding-left:10px; padding-right:10px; }
+  .brand-logo { width:42px; height:42px; flex-basis:42px; }
+  .brand { gap:8px; }
+  .brand strong { font-size:17px; }
+  .brand small { font-size:7px; letter-spacing:1px; }
+  .header-actions .btn { font-size:9px; padding:8px; }
+}
