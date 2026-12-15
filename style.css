@@ -183,3 +183,7 @@
 .category-products[hidden]{display:none!important}
 .category-products .result-group{margin:9px 0;border:1px solid #edf1f4;border-radius:9px;padding:9px}
 @media(max-width:540px){.category-collapse-toggle{padding:11px 10px}.category-state{font-size:10px}.comparison-category-controls{align-items:center}}
+
+
+/* Preço equivalente para comparação de Frutas e Hortifruti */
+.comparable-price{display:block;font-size:.72rem;font-weight:600;opacity:.78;margin-top:2px;white-space:nowrap}

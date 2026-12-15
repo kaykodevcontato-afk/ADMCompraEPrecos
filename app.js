@@ -10,6 +10,32 @@ function save(){localStorage.setItem(KEY,JSON.stringify(db));render();}
 function toast(msg){const el=$('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2400);}
 function storeById(id){return db.stores.find(s=>s.id===id);}
 function productKey(p){return [norm(p.name),norm(p.brand),p.amount,p.unit].join('|');}
+function isProduce(p){return norm(p.category)==='frutas e hortifruti';}
+function produceMeasure(p){
+ const amount=Number(p.amount)||0, unit=norm(p.unit);
+ if(amount<=0)return null;
+ if(unit==='kg')return {dimension:'massa',baseAmount:amount,baseUnit:'kg',label:'kg'};
+ if(unit==='g')return {dimension:'massa',baseAmount:amount/1000,baseUnit:'kg',label:'kg'};
+ if(unit==='un'||unit==='unidade'||unit==='unidades')return {dimension:'unidade',baseAmount:amount,baseUnit:'un',label:'unidade'};
+ if(unit==='duzia'||unit==='dúzia')return {dimension:'unidade',baseAmount:amount*12,baseUnit:'un',label:'unidade'};
+ return null;
+}
+function comparisonKey(p){
+ if(!isProduce(p))return productKey(p);
+ const measure=produceMeasure(p);
+ return ['hortifruti',norm(p.name),norm(p.brand),measure?.dimension||('unconvertible:'+norm(p.unit))].join('|');
+}
+function comparableUnitPrice(p){
+ const measure=produceMeasure(p);
+ return measure?Number(p.price)/measure.baseAmount:null;
+}
+function formatComparablePrice(p){
+ const measure=produceMeasure(p), unitPrice=comparableUnitPrice(p);
+ if(!measure||unitPrice===null||!Number.isFinite(unitPrice))return '';
+ return `${money(unitPrice)} / ${measure.label}`;
+}
+function offerSortValue(p){return isProduce(p)?(comparableUnitPrice(p)??Number(p.price)):Number(p.price);}
+
 function render(){
   $('statProducts').textContent=new Set(db.prices.map(p=>productKey(p))).size;
   $('statStores').textContent=db.stores.length;
@@ -45,14 +71,14 @@ function renderComparison(){
  const q=norm($('searchInput').value),cat=$('categoryFilter').value;
  let items=db.prices.filter(p=>(!q||norm(p.name+' '+p.brand+' '+p.category).includes(q))&&(!cat||p.category===cat));
  const productGroups=new Map();
- items.forEach(p=>{const k=productKey(p);if(!productGroups.has(k))productGroups.set(k,[]);productGroups.get(k).push(p);});
+ items.forEach(p=>{const k=comparisonKey(p);if(!productGroups.has(k))productGroups.set(k,[]);productGroups.get(k).push(p);});
  if(!productGroups.size){
   $('comparisonResults').innerHTML=`<div class="empty-state"><span>${q?'⌕':'↗'}</span><strong>${q?'Nenhum resultado encontrado':'Pesquise um produto'}</strong><p>${q?'Não há produtos correspondentes aos filtros selecionados.':'Os estabelecimentos com os menores preços aparecerão aqui.'}</p></div>`;
   return;
  }
  const categories=new Map();
  [...productGroups.entries()].forEach(([key,group])=>{
-  group.sort((a,b)=>a.price-b.price);
+  group.sort((a,b)=>offerSortValue(a)-offerSortValue(b));
   const category=group[0].category||'Sem categoria';
   if(!categories.has(category))categories.set(category,[]);
   categories.get(category).push([key,group]);
@@ -68,7 +94,7 @@ function renderComparison(){
     const store=storeById(item.storeId),isCheapest=i===0,isCostliest=hasRange&&i===group.length-1;
     const offerClass=isCheapest?'best':isCostliest?'costliest':'';
     const tag=isCheapest?'<span class="best-tag">MENOR PREÇO</span>':isCostliest?'<span class="highest-tag">MAIOR PREÇO</span>':'<span class="normal-tag">Comparar</span>';
-    return `<div class="offer ${offerClass}"><div class="offer-name"><strong>${esc(store?.name||'Estabelecimento')}</strong><small>${esc([store?.city||store?.location,store?.address].filter(Boolean).join(' · ')||store?.type||'')}</small></div><div class="offer-price">${money(item.price)}</div>${tag}</div>`;
+    return `<div class="offer ${offerClass}"><div class="offer-name"><strong>${esc(store?.name||'Estabelecimento')}</strong><small>${esc([store?.city||store?.location,store?.address].filter(Boolean).join(' · ')||store?.type||'')}</small></div><div class="offer-price">${money(item.price)}${isProduce(item)&&formatComparablePrice(item)?`<small class="comparable-price">${esc(formatComparablePrice(item))}</small>`:''}</div>${tag}</div>`;
    }).join('')}</div>`;
   }).join('');
   return `<section class="comparison-category"><button class="category-collapse-toggle" type="button" data-category-toggle="${esc(category)}" aria-expanded="${isOpen}"><span class="category-toggle-icon">${isOpen?'−':'+'}</span><span class="category-heading-text"><strong>${esc(category)}</strong><small>${groups.length} produto(s)</small></span><span class="category-state">${isOpen?'Ocultar':'Mostrar'}</span></button><div class="category-products" ${isOpen?'':'hidden'}>${productsHtml}</div></section>`;
@@ -106,10 +132,10 @@ function saveShoppingList(){localStorage.setItem(SHOPPING_LIST_KEY,JSON.stringif
 function renderShoppingList(){
  const host=$('shoppingListItems'),summary=$('shoppingListSummary');
  if(!shoppingList.length){host.innerHTML='<div class="empty-state compact-empty">Sua lista ainda está vazia. Pesquise um produto e clique em “Adicionar à lista”.</div>';summary.innerHTML='';summary.hidden=true;return;}
- host.innerHTML=shoppingList.map((item,index)=>`<article class="shopping-list-item"><div class="shopping-check"><input type="checkbox" aria-label="Marcar ${esc(item.name)} como comprado"></div><div class="shopping-item-main"><strong>${esc(item.name)}</strong><small>${esc([item.brand,item.amount+' '+item.unit].filter(Boolean).join(' · '))}</small><span>Comprar em: <b>${esc(item.storeName)}</b></span><small>${esc([item.city,item.address].filter(Boolean).join(' · '))}</small></div><div class="shopping-item-price"><strong>${money(item.price)}</strong><small>menor preço encontrado</small></div><button class="remove-list-item" type="button" data-remove-list="${index}" aria-label="Remover ${esc(item.name)}">×</button></article>`).join('');
+ host.innerHTML=shoppingList.map((item,index)=>`<article class="shopping-list-item"><div class="shopping-check"><input type="checkbox" aria-label="Marcar ${esc(item.name)} como comprado"></div><div class="shopping-item-main"><strong>${esc(item.name)}</strong><small>${esc([item.brand,item.amount+' '+item.unit].filter(Boolean).join(' · '))}</small><span>Comprar em: <b>${esc(item.storeName)}</b></span><small>${esc([item.city,item.address].filter(Boolean).join(' · '))}</small></div><div class="shopping-item-price"><strong>${money(item.price)}</strong><small>menor preço encontrado</small>${item.unitPrice!==null&&item.unitPrice!==undefined?`<small>${money(item.unitPrice)} / ${esc(item.measureLabel)}</small>`:''}</div><button class="remove-list-item" type="button" data-remove-list="${index}" aria-label="Remover ${esc(item.name)}">×</button></article>`).join('');
  const total=shoppingList.reduce((sum,item)=>sum+Number(item.price||0),0);
  const comparison=shoppingList.reduce((acc,item)=>{
-   const current=db.prices.filter(p=>productKey(p)===item.key);
+   const current=db.prices.filter(p=>comparisonKey(p)===item.key);
    const highest=current.length?Math.max(...current.map(p=>Number(p.price)||0)):Number(item.highestPrice||item.price||0);
    acc.highestTotal+=highest;
    acc.savings+=Math.max(0,highest-Number(item.price||0));
@@ -119,10 +145,10 @@ function renderShoppingList(){
  summary.innerHTML=`<div class="summary-line"><span>${shoppingList.length} produto(s) na lista</span><strong>Total comprando pelos menores preços: ${money(total)}</strong></div><div class="summary-line"><span>Total se comprasse pelos maiores preços cadastrados</span><strong>${money(comparison.highestTotal)}</strong></div><div class="summary-savings"><span>Economia possível escolhendo os menores preços</span><strong>${money(comparison.savings)}</strong></div><small class="summary-note">Economia estimada pela diferença entre o maior e o menor preço cadastrado para cada produto. Não inclui frete ou deslocamento.</small>`;
 }
 function addToShoppingList(key){
- const group=db.prices.filter(p=>productKey(p)===key).sort((a,b)=>a.price-b.price);
+ const selected=db.prices.find(p=>comparisonKey(p)===key);if(!selected)return;const group=db.prices.filter(p=>comparisonKey(p)===key).sort((a,b)=>offerSortValue(a)-offerSortValue(b));
  if(!group.length)return;
  const p=group[0],store=storeById(p.storeId),highest=group[group.length-1],highestStore=storeById(highest.storeId);
- const item={key,name:p.name,brand:p.brand||'',amount:p.amount,unit:p.unit,price:Number(p.price),storeName:store?.name||'Estabelecimento',city:store?.city||store?.location||'',address:store?.address||'',highestPrice:Number(highest.price),highestStoreName:highestStore?.name||'Estabelecimento'};
+ const item={key,name:p.name,brand:p.brand||'',amount:p.amount,unit:p.unit,price:Number(p.price),unitPrice:comparableUnitPrice(p),measureLabel:produceMeasure(p)?.label||'',storeName:store?.name||'Estabelecimento',city:store?.city||store?.location||'',address:store?.address||'',highestPrice:Number(highest.price),highestStoreName:highestStore?.name||'Estabelecimento'};
  const index=shoppingList.findIndex(x=>x.key===key);
  if(index>=0)shoppingList[index]=item;else shoppingList.push(item);
  const currentScrollY=window.scrollY;
