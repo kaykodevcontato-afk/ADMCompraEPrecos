@@ -1,10 +1,4 @@
-COMPRAÊ — CENTRAL DE PREÇOS
-Versão: 1.6.5
-Data: 15/12/2026
+CompraÊ — Central de Preços
+Versão: v1.6.6
 
-Correção:
-- Corrigido o controle de mostrar/ocultar dos painéis de cadastro e gerenciamento.
-- Painéis usam classe de estado explícita para alternar a exibição, evitando conflito com o atributo HTML hidden.
-- Botões atualizam corretamente o texto e o estado acessível.
-- Ao editar loja ou preço, o painel correspondente é aberto.
-- Mantidas as funcionalidades da versão 1.6.4, incluindo comparação equivalente em Frutas e Hortifruti.
+Novidade: categorias personalizadas são salvas na base local e passam a aparecer na lista de categorias do cadastro de produtos e no filtro de comparação, mesmo antes de terem preços cadastrados. Categorias já utilizadas são recuperadas automaticamente dos preços existentes.
