@@ -81,6 +81,7 @@ function formatComparablePrice(p){
 function offerSortValue(p){return isProduce(p)?(comparableUnitPrice(p)??Number(p.price)):Number(p.price);}
 
 function render(){
+  if($('quickVisitStore'))renderQuickVisit();
   $('statProducts').textContent=new Set(db.prices.map(p=>productKey(p))).size;
   $('statStores').textContent=db.stores.length;
   $('statPrices').textContent=db.prices.length;
@@ -136,7 +137,7 @@ window.editStoreReminder=id=>{
 window.deleteStore=id=>{const s=storeById(id);if(!s)return;if(!confirm(`Excluir ${s.name} e todos os preços vinculados?`))return;db.stores=db.stores.filter(x=>x.id!==id);db.prices=db.prices.filter(p=>p.storeId!==id);save();toast('Estabelecimento excluído.');};
 $('priceForm').addEventListener('submit',e=>{e.preventDefault();if(!db.stores.length){toast('Cadastre um estabelecimento primeiro.');return;}const id=$('priceId').value;const selectedCategory=$('productCategory').value;const finalCategory=selectedCategory==='Personalizado'?$('customCategory').value.trim():selectedCategory;if(!finalCategory){toast('Informe a categoria do produto.');return;}const data={id:id||crypto.randomUUID(),name:$('productName').value.trim(),category:finalCategory,storeId:$('priceStore').value,price:Number($('priceValue').value),amount:Number($('productAmount').value),unit:$('productUnit').value,brand:$('productBrand').value.trim(),barcode:window.quickProductPending?.barcode||'',photo:window.quickProductPending?.photo||'',updatedAt:new Date().toISOString()};if(!data.storeId){toast('Selecione um estabelecimento.');return;}if(!(data.price>0)||!(data.amount>0)){toast('Informe preço e quantidade válidos.');return;}if(!db.categories.some(c=>norm(c)===norm(finalCategory)))db.categories.push(finalCategory);if(id){db.prices=db.prices.map(p=>p.id===id?data:p);toast('Preço atualizado.')}else{db.prices.push(data);toast('Preço registrado.')}window.quickProductPending=null;resetPriceForm();save();});
 $('priceCancel').onclick=resetPriceForm;
-window.editPrice=id=>{const p=db.prices.find(x=>x.id===id);if(!p)return;openSection('priceContent');$('priceId').value=p.id;$('productName').value=p.name;const standardCategories=['Frutas e Hortifruti','Mercado e mercearia','Bebidas','Higiene e limpeza','Farmácia','Pet shop','Roupas','Eletrônicos','Utilidades domésticas','Outros'];if(standardCategories.includes(p.category)){$('productCategory').value=p.category;$('customCategory').value='';$('customCategoryWrap').classList.add('hidden');$('customCategory').required=false;}else{$('productCategory').value='Personalizado';$('customCategory').value=p.category;$('customCategoryWrap').classList.remove('hidden');$('customCategory').required=true;}$('priceStore').value=p.storeId;$('priceValue').value=p.price;$('productAmount').value=p.amount;$('productUnit').value=p.unit;$('productBrand').value=p.brand;$('priceSubmit').textContent='Salvar alterações';$('priceCancel').classList.remove('hidden');$('productName').focus();};
+window.editPrice=id=>{const p=db.prices.find(x=>x.id===id);if(!p)return;window.quickProductPending={barcode:p.barcode||'',photo:p.photo||''};openSection('priceContent');$('priceId').value=p.id;$('productName').value=p.name;const standardCategories=['Frutas e Hortifruti','Mercado e mercearia','Bebidas','Higiene e limpeza','Farmácia','Pet shop','Roupas','Eletrônicos','Utilidades domésticas','Outros'];if(standardCategories.includes(p.category)){$('productCategory').value=p.category;$('customCategory').value='';$('customCategoryWrap').classList.add('hidden');$('customCategory').required=false;}else{$('productCategory').value='Personalizado';$('customCategory').value=p.category;$('customCategoryWrap').classList.remove('hidden');$('customCategory').required=true;}$('priceStore').value=p.storeId;$('priceValue').value=p.price;$('productAmount').value=p.amount;$('productUnit').value=p.unit;$('productBrand').value=p.brand;$('priceSubmit').textContent='Salvar alterações';$('priceCancel').classList.remove('hidden');$('productName').focus();};
 window.deletePrice=id=>{if(!confirm('Excluir este preço cadastrado?'))return;db.prices=db.prices.filter(p=>p.id!==id);save();toast('Preço excluído.');};
 $('storeSearch').addEventListener('input',render);
 function renderTable(){const rows=[...db.prices].sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));$('priceTable').innerHTML=rows.length?rows.map(p=>{const s=storeById(p.storeId);return `<tr><td><strong>${esc(p.name)}</strong><br><small>${esc(p.category)}${p.brand?' · '+esc(p.brand):''}</small></td><td>${esc(s?.name||'Estabelecimento removido')}</td><td>${p.amount} ${esc(p.unit)}</td><td class="price-cell">${money(p.price)}</td><td>${new Date(p.updatedAt).toLocaleDateString('pt-BR')}</td><td><div class="actions"><button class="text-btn" onclick="editPrice('${p.id}')">Editar</button><button class="text-btn delete" onclick="deletePrice('${p.id}')">Excluir</button></div></td></tr>`}).join(''):'<tr><td colspan="6" class="table-empty">Nenhum preço cadastrado ainda.</td></tr>';}
@@ -368,6 +369,36 @@ $("restoreFile").addEventListener("change",async event=>{
 let quickStream=null, quickDetector=null, quickScanActive=false, quickPhotoData="";
 const quickVideo=$("barcodeVideo"), quickStatus=$("scannerStatus");
 
+function renderQuickVisit(){
+ const select=$("quickVisitStore");
+ if(!select)return;
+ const selected=select.value;
+ select.innerHTML='<option value="">Selecione a loja onde você está</option>'+db.stores.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}${s.city?' · '+esc(s.city):''}</option>`).join('');
+ if(db.stores.some(s=>s.id===selected))select.value=selected;
+ renderQuickVisitResults();
+}
+function renderQuickVisitResults(){
+ const storeId=$("quickVisitStore")?.value||"";
+ const query=norm($("quickVisitSearch")?.value||"");
+ const target=$("quickVisitResults");
+ if(!target)return;
+ if(!storeId){target.innerHTML='<p class="hint">Selecione uma loja para ver os produtos cadastrados nela.</p>';return;}
+ const products=db.prices.filter(p=>p.storeId===storeId);
+ const filtered=products.filter(p=>!query||norm([p.name,p.brand,p.barcode].join(" ")).includes(query));
+ if(!filtered.length){target.innerHTML=products.length?'<p class="hint">Nenhum produto corresponde à pesquisa nesta loja.</p>':'<p class="hint">Ainda não há produtos cadastrados nesta loja. Use a leitura abaixo para adicionar o primeiro.</p>';return;}
+ target.innerHTML='<strong class="visit-results-title">Produtos desta loja</strong>'+filtered.sort((a,b)=>a.name.localeCompare(b.name,"pt-BR")).map(p=>`<button type="button" class="visit-product" onclick="selectVisitProduct('${p.id}')"><span><strong>${esc(p.name)}</strong><small>${esc(p.brand||p.category)} · ${p.amount} ${esc(p.unit)} · Atualizado ${new Date(p.updatedAt).toLocaleDateString("pt-BR")}</small></span><b>${money(p.price)}</b><span class="visit-select-label">Atualizar</span></button>`).join('');
+}
+window.selectVisitProduct=id=>{
+ const product=db.prices.find(p=>p.id===id);
+ if(!product)return;
+ openSection("priceContent");
+ editPrice(id);
+ $("priceStore").value=product.storeId;
+ $("priceForm").scrollIntoView({behavior:"smooth",block:"center"});
+ $("priceValue").focus();
+ toast("Produto selecionado. Confira o preço novo e salve.");
+};
+
 async function lookupQuickBarcode(){
   const code=$("quickBarcode").value.trim();
   if(!code){$("lookupStatus").textContent="Informe ou leia um código de barras primeiro.";return;}
@@ -507,7 +538,9 @@ $("lookupBarcode").addEventListener("click",lookupQuickBarcode);
 $("quickBarcode").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();lookupQuickBarcode();}});
 $("quickBarcode").addEventListener("change",lookupQuickBarcode);
 $("takeProductPhoto").addEventListener("click",()=>$("quickPhoto").click());
-$("openQuickProduct").addEventListener("click",()=>{$("quickProductPanel").classList.remove("hidden");$("quickName").focus();});
+$("openQuickProduct").addEventListener("click",()=>{$("quickProductPanel").classList.remove("hidden");renderQuickVisit();$("quickVisitStore").focus();});
+$("quickVisitStore").addEventListener("change",renderQuickVisitResults);
+$("quickVisitSearch").addEventListener("input",renderQuickVisitResults);
 $("closeQuickProduct").addEventListener("click",()=>{stopQuickScanner("Leitura encerrada.");$("quickProductPanel").classList.add("hidden");});
 function stopQuickScanner(message){
   quickScanActive=false;
@@ -552,9 +585,15 @@ $("quickPhoto").addEventListener("change",async e=>{
 });
 $("useQuickProduct").addEventListener("click",()=>{
   const name=$("quickName").value.trim();
+  const storeId=$("quickVisitStore").value;
+  if(!storeId){toast("Selecione primeiro o estabelecimento onde você está.");$("quickVisitStore").focus();return;}
   if(!name){toast("Informe o nome do produto.");$("quickName").focus();return;}
   window.quickProductPending={barcode:$("quickBarcode").value.trim(),photo:quickPhotoData};
+  $("priceId").value="";
+  $("priceStore").value=storeId;
   $("productName").value=name;$("productBrand").value=$("quickBrand").value.trim();
+  $("priceSubmit").textContent="+ Registrar preço";
+  $("priceCancel").classList.add("hidden");
   stopQuickScanner("Código capturado. Complete o preço abaixo.");
   $("quickProductPanel").classList.add("hidden");
   $("priceForm").scrollIntoView({behavior:"smooth",block:"center"});

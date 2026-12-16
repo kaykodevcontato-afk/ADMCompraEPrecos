@@ -100,6 +100,13 @@
           </div>
           <section id="quickProductPanel" class="quick-panel hidden" aria-label="Cadastro rápido por código de barras">
             <div class="quick-panel-head"><div><span class="quick-kicker">CADASTRO ALTERNATIVO</span><h3>Identificar produto</h3></div><button class="text-btn" type="button" id="closeQuickProduct">Fechar</button></div>
+            <div class="store-visit-workflow">
+              <div class="visit-intro"><strong>Modo visita à loja</strong><small>Escolha o estabelecimento. Depois procure um produto para atualizar o preço ou cadastre um produto novo.</small></div>
+              <label class="full">1. Estabelecimento<select id="quickVisitStore"><option value="">Selecione a loja onde você está</option></select></label>
+              <label class="full">2. Procurar produto já cadastrado<input id="quickVisitSearch" type="search" placeholder="Nome do produto, marca ou código de barras"></label>
+              <div id="quickVisitResults" class="quick-visit-results"><p class="hint">Selecione uma loja para ver os produtos cadastrados nela.</p></div>
+              <div class="visit-new-product"><strong>Produto ainda não cadastrado?</strong><small>Use a leitura do código de barras ou preencha o nome para registrar um novo produto nesta loja.</small></div>
+            </div>
             <div class="quick-actions"><button class="btn primary" type="button" id="startScanner">▣ Ler código com a câmera</button><button class="btn ghost" type="button" id="stopScanner" disabled>Parar câmera</button></div>
             <section class="paste-import">
               <strong>📋 Colar informações do produto e da loja</strong>

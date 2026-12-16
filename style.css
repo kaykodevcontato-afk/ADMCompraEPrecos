@@ -226,3 +226,21 @@
 .store-search-label{display:block;margin:12px 0 8px;font-size:11px;font-weight:700;color:#526779}
 .store-search-label input{display:block;width:100%;margin-top:5px}
 .store-actions{flex-wrap:wrap;justify-content:flex-end}
+
+/* Fluxo de visita presencial à loja */
+.store-visit-workflow{border:1px solid #d7e5ef;background:#f6fafe;border-radius:14px;padding:14px;margin:12px 0}
+.visit-intro strong,.visit-new-product strong{display:block;color:#173b57;font-size:14px}
+.visit-intro small,.visit-new-product small{display:block;color:#6d8192;font-size:11px;line-height:1.5;margin-top:4px}
+.store-visit-workflow>label{display:block;margin-top:12px;font-size:11px;font-weight:700;color:#526779}
+.store-visit-workflow input,.store-visit-workflow select{display:block;width:100%;margin-top:5px}
+.quick-visit-results{margin-top:10px;display:grid;gap:6px}
+.visit-results-title{font-size:11px;color:#526779;margin:3px 0}
+.visit-product{display:flex;align-items:center;gap:9px;text-align:left;width:100%;padding:10px;border:1px solid #e1eaf1;border-radius:10px;background:#fff;cursor:pointer;color:#263f53}
+.visit-product>span:first-child{min-width:0;flex:1}
+.visit-product strong,.visit-product small{display:block}
+.visit-product strong{font-size:12px}
+.visit-product small{font-size:10px;color:#7b8b99;margin-top:3px}
+.visit-product>b{font-size:12px;white-space:nowrap;color:#176c9e}
+.visit-select-label{font-size:10px;font-weight:800;color:#18764c}
+.visit-new-product{border-top:1px solid #dce7ef;margin-top:13px;padding-top:12px}
+@media(max-width:560px){.visit-product{flex-wrap:wrap}.visit-product>span:first-child{flex-basis:65%}}

@@ -1,7 +1,11 @@
 CompraÊ — Central de Preços
-Versão: v1.6.9
+Versão: v1.7.0
 
-Novidades:
-- Campo de pesquisa para localizar estabelecimentos pelo nome, tipo, cidade, UF ou endereço.
-- Botão dedicado "Lembrete" em cada loja, que abre diretamente as configurações de frequência do lembrete.
-- Mantidas as opções de marcar preços conferidos e editar/excluir estabelecimentos.
+Reformulação do cadastro rápido para uso durante visitas presenciais às lojas:
+- Novo Modo visita à loja: selecionar primeiro o estabelecimento visitado.
+- Pesquisa dos produtos já cadastrados naquela loja por nome, marca ou código de barras.
+- Seleção de produto existente abre o cadastro com preço e dados atuais para atualizar.
+- Cadastro de produto novo continua usando leitor de código de barras, foto e preenchimento manual.
+- Produto novo fica associado automaticamente à loja selecionada no Modo visita.
+- Dados de código de barras e foto são preservados ao editar um produto existente.
+- Mantidos os fluxos antigos de cadastro e comparação de preços.
