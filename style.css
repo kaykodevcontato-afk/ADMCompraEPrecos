@@ -203,3 +203,21 @@
 /* Correção robusta dos painéis recolhíveis */
 .collapsible-content.is-collapsed{display:none!important}
 .collapsible-content:not(.is-collapsed){display:block!important}
+
+/* Lembretes editáveis de atualização de preços por estabelecimento */
+.reminder-settings{background:#f5f9fc;border:1px solid #dce8f1;border-radius:12px;padding:13px;margin-top:4px}
+.reminder-settings>strong{display:block;color:#23445e;font-size:12px;margin-bottom:9px}
+.reminder-settings small{display:block;color:#728496;font-size:10px;line-height:1.5;margin-top:8px}
+.reminder-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.reminder-fields label{font-size:11px;color:#526779;font-weight:700}
+.reminder-fields input,.reminder-fields select{display:block;width:100%;margin-top:5px}
+.store-info{min-width:0;flex:1}
+.reminder-line{display:block;margin-top:5px!important}
+.reminder-badge{display:inline-block;padding:3px 7px;border-radius:20px;font-size:9px;font-weight:800}
+.reminder-ok{background:#e9f6ee;color:#267447}
+.reminder-soon{background:#fff4dc;color:#916414}
+.reminder-today{background:#ffeadb;color:#a34b16}
+.reminder-overdue{background:#fde8e8;color:#b33434}
+.reminder-pending{background:#edf1f5;color:#647789}
+.reminder-action{padding-left:0!important;margin-top:3px;color:#19734b!important}
+@media(max-width:560px){.reminder-fields{grid-template-columns:1fr}.store-item{align-items:flex-start}}

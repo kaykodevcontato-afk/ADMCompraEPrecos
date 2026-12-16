@@ -74,6 +74,14 @@
           <label id="freeAboveWrap" class="hidden">Valor mínimo da compra para entrega grátis (R$)<input id="freeAboveValue" type="number" min="0.01" step="0.01" placeholder="Ex.: 100,00"></label>
           <label>Tipo de comércio<select id="storeType" required><option value="">Selecione</option><option value="Mercado">Mercado</option><option value="Supermercado">Supermercado</option><option value="Hortifruti">Hortifruti</option><option value="Farmácia">Farmácia</option><option value="Pet shop">Pet shop</option><option value="Loja de roupas">Loja de roupas</option><option value="Eletrônicos">Eletrônicos</option><option value="Utilidades domésticas">Utilidades domésticas</option><option value="Loja">Loja</option><option value="Personalizado">+ Adicionar tipo personalizado</option></select></label>
           <label id="customStoreTypeWrap" class="full hidden">Digite o tipo de comércio personalizado<input id="customStoreType" maxlength="60" placeholder="Ex.: Material de construção, papelaria, ótica..."></label>
+          <div class="full reminder-settings">
+            <strong>⏰ Lembrete para atualizar os preços desta loja</strong>
+            <div class="reminder-fields">
+              <label>Repetir a cada<input id="reminderEvery" type="number" min="1" max="365" step="1" value="1"></label>
+              <label>Período<select id="reminderUnit"><option value="day">Dia(s)</option><option value="week" selected>Semana(s)</option><option value="month">Mês(es)</option></select></label>
+            </div>
+            <small>Você verá um aviso quando chegar a data de conferir os preços desta loja. O intervalo pode ser alterado a qualquer momento.</small>
+          </div>
           <div class="form-actions full"><button class="btn primary" type="submit" id="storeSubmit">+ Cadastrar estabelecimento</button><button class="btn ghost hidden" type="button" id="storeCancel">Cancelar edição</button></div>
         </form>
         <div id="storeList" class="store-list"></div>

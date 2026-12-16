@@ -1,11 +1,10 @@
 CompraÊ — Central de Preços
-Versão: v1.6.7
+Versão: v1.6.8
 
-Correções:
-- Revisão de integridade dos arquivos HTML, CSS e JavaScript.
-- Leitura protegida dos dados locais para evitar que JSON corrompido interrompa a inicialização.
-- Backup com download mais compatível com navegadores Chromium/Edge.
-- Backup agora inclui estabelecimentos, preços, categorias e lista de compras.
-- Restauração compatível com backups antigos e novos.
-- Categorias personalizadas são preservadas na restauração.
-- Mensagens de erro e logs para facilitar diagnóstico.
+Novidade:
+- Lembrete editável por estabelecimento para conferir/atualizar preços.
+- Frequência configurável em dias, semanas ou meses, com quantidade ajustável.
+- Status visual: em dia, próximo, hoje, atrasado ou ainda não conferido.
+- Botão para registrar que os preços da loja foram conferidos hoje.
+- A frequência e a última conferência são preservadas ao editar a loja e nos backups.
+- Para lojas antigas, a última atualização dos preços cadastrados é usada como referência inicial.
