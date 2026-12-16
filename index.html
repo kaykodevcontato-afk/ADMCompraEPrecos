@@ -95,40 +95,17 @@
         <div class="section-heading compact collapsible-heading"><div><p class="eyebrow">CATÁLOGO E VALORES</p><h2>Cadastro de preço</h2><small>Registre produtos e preços dos estabelecimentos.</small></div><button class="btn ghost small section-toggle" type="button" data-toggle-panel="priceContent" aria-expanded="false">＋ Mostrar</button></div>
         <div id="priceContent" class="collapsible-content is-collapsed">
         <div class="quick-launch">
-            <div><strong>Cadastro rápido de produto</strong><small>Leia o código de barras, adicione uma foto e preencha os dados básicos.</small></div>
-            <button class="btn primary" type="button" id="openQuickProduct">＋ Abrir cadastro rápido</button>
+            <div><strong>Alterar preço na loja</strong><small>Selecione o estabelecimento e escolha um produto já cadastrado para atualizar o valor.</small></div>
+            <button class="btn primary" type="button" id="openQuickProduct">↻ Alterar preço</button>
           </div>
-          <section id="quickProductPanel" class="quick-panel hidden" aria-label="Cadastro rápido por código de barras">
-            <div class="quick-panel-head"><div><span class="quick-kicker">CADASTRO ALTERNATIVO</span><h3>Identificar produto</h3></div><button class="text-btn" type="button" id="closeQuickProduct">Fechar</button></div>
+          <section id="quickProductPanel" class="quick-panel hidden" aria-label="Atualizar preço de produto">
+            <div class="quick-panel-head"><div><span class="quick-kicker">ATUALIZAÇÃO DE PREÇOS</span><h3>Alterar preço de produto</h3></div><button class="text-btn" type="button" id="closeQuickProduct">Fechar</button></div>
             <div class="store-visit-workflow">
-              <div class="visit-intro"><strong>Modo visita à loja</strong><small>Escolha o estabelecimento. Depois procure um produto para atualizar o preço ou cadastre um produto novo.</small></div>
+              <div class="visit-intro"><strong>Modo visita à loja</strong><small>Escolha a loja onde você está e selecione um produto cadastrado para informar o novo preço.</small></div>
               <label class="full">1. Estabelecimento<select id="quickVisitStore"><option value="">Selecione a loja onde você está</option></select></label>
-              <label class="full">2. Procurar produto já cadastrado<input id="quickVisitSearch" type="search" placeholder="Nome do produto, marca ou código de barras"></label>
+              <label class="full">2. Procurar produto<input id="quickVisitSearch" type="search" placeholder="Nome do produto ou marca"></label>
               <div id="quickVisitResults" class="quick-visit-results"><p class="hint">Selecione uma loja para ver os produtos cadastrados nela.</p></div>
-              <div class="visit-new-product"><strong>Produto ainda não cadastrado?</strong><small>Use a leitura do código de barras ou preencha o nome para registrar um novo produto nesta loja.</small></div>
             </div>
-            <div class="quick-actions"><button class="btn primary" type="button" id="startScanner">▣ Ler código com a câmera</button><button class="btn ghost" type="button" id="stopScanner" disabled>Parar câmera</button></div>
-            <section class="paste-import">
-              <strong>📋 Colar informações do produto e da loja</strong>
-              <p>Cole aqui um texto com os dados copiados de uma lista, site, planilha ou mensagem. O sistema identifica os campos e preenche os cadastros para você revisar.</p>
-              <textarea id="quickPasteData" rows="7" placeholder="Produto: Arroz tipo 1&#10;Marca: Tio João&#10;Código de barras: 789...&#10;Preço: 5,99&#10;Quantidade: 1&#10;Unidade: kg&#10;Categoria: Mercado e mercearia&#10;Loja: Novo Atacarejo&#10;Endereço: Rua Exemplo, 100&#10;Cidade: Arcoverde&#10;UF: PE"></textarea>
-              <div class="paste-import-actions">
-                <button class="btn primary" type="button" id="applyQuickPaste">Preencher cadastro com texto</button>
-                <button class="btn ghost" type="button" id="clearQuickPaste">Limpar texto</button>
-              </div>
-              <small id="pasteImportStatus" aria-live="polite">Você pode colar os dados em linhas no formato “Campo: informação”.</small>
-            </section>
-            <video id="barcodeVideo" class="scanner-video hidden" playsinline muted></video>
-            <p id="scannerStatus" class="scanner-status" aria-live="polite">Inicie a câmera para ler o código de barras ou digite o número abaixo.</p>
-            <div class="quick-fields">
-              <label class="full">Código de barras<input id="quickBarcode" inputmode="numeric" autocomplete="off" placeholder="Número EAN/GTIN ou leitura de um leitor"></label>
-              <div class="quick-lookup-row full"><button class="btn ghost" type="button" id="lookupBarcode">Buscar produto pelo código</button><span id="lookupStatus" aria-live="polite">A busca consulta o catálogo Open Food Facts.</span></div>
-              <label class="full">Nome do produto<input id="quickName" maxlength="90" placeholder="Será preenchido ao localizar o código; você pode editar"></label>
-              <label>Marca (opcional)<input id="quickBrand" maxlength="70" placeholder="Marca"></label>
-              <div class="photo-capture-field"><span>Foto do produto</span><button class="btn ghost" type="button" id="takeProductPhoto">📷 Tirar foto</button><input id="quickPhoto" class="hidden" type="file" accept="image/*" capture="environment"></div>
-            </div>
-            <div class="quick-preview-row"><img id="quickPhotoPreview" class="quick-photo-preview hidden" alt="Prévia da foto"><button class="btn primary" type="button" id="useQuickProduct">Usar dados e continuar →</button></div>
-            <p class="hint">A câmera lê o número do código. O nome e a marca podem ser informados manualmente. A foto é otimizada para não ocupar tanto espaço.</p>
           </section>
           <form id="priceForm" class="form-grid">
           <input type="hidden" id="priceId">

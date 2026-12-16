@@ -1,11 +1,8 @@
 CompraÊ — Central de Preços
-Versão: v1.7.0
+Versão: v1.7.2
 
-Reformulação do cadastro rápido para uso durante visitas presenciais às lojas:
-- Novo Modo visita à loja: selecionar primeiro o estabelecimento visitado.
-- Pesquisa dos produtos já cadastrados naquela loja por nome, marca ou código de barras.
-- Seleção de produto existente abre o cadastro com preço e dados atuais para atualizar.
-- Cadastro de produto novo continua usando leitor de código de barras, foto e preenchimento manual.
-- Produto novo fica associado automaticamente à loja selecionada no Modo visita.
-- Dados de código de barras e foto são preservados ao editar um produto existente.
-- Mantidos os fluxos antigos de cadastro e comparação de preços.
+Simplificação da atualização de preços:
+- Removidos os outros recursos de cadastro rápido (leitor de código de barras, câmera/foto e importação por texto).
+- Mantido somente o fluxo Modo visita à loja para localizar produtos já cadastrados e alterar seus preços.
+- Produtos ainda não cadastrados devem ser incluídos pela seção Cadastro de preço.
+- As demais funcionalidades da versão anterior foram preservadas.
