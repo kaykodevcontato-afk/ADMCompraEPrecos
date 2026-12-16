@@ -1,10 +1,7 @@
 CompraÊ — Central de Preços
-Versão: v1.6.8
+Versão: v1.6.9
 
-Novidade:
-- Lembrete editável por estabelecimento para conferir/atualizar preços.
-- Frequência configurável em dias, semanas ou meses, com quantidade ajustável.
-- Status visual: em dia, próximo, hoje, atrasado ou ainda não conferido.
-- Botão para registrar que os preços da loja foram conferidos hoje.
-- A frequência e a última conferência são preservadas ao editar a loja e nos backups.
-- Para lojas antigas, a última atualização dos preços cadastrados é usada como referência inicial.
+Novidades:
+- Campo de pesquisa para localizar estabelecimentos pelo nome, tipo, cidade, UF ou endereço.
+- Botão dedicado "Lembrete" em cada loja, que abre diretamente as configurações de frequência do lembrete.
+- Mantidas as opções de marcar preços conferidos e editar/excluir estabelecimentos.

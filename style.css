@@ -221,3 +221,8 @@
 .reminder-pending{background:#edf1f5;color:#647789}
 .reminder-action{padding-left:0!important;margin-top:3px;color:#19734b!important}
 @media(max-width:560px){.reminder-fields{grid-template-columns:1fr}.store-item{align-items:flex-start}}
+
+/* Pesquisa rápida de estabelecimentos */
+.store-search-label{display:block;margin:12px 0 8px;font-size:11px;font-weight:700;color:#526779}
+.store-search-label input{display:block;width:100%;margin-top:5px}
+.store-actions{flex-wrap:wrap;justify-content:flex-end}
